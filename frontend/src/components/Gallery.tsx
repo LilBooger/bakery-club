@@ -22,7 +22,6 @@ export function Gallery() {
     <section className="section gallery" id="galerie" aria-labelledby="gal-title">
       <div className="wrap">
         <div className="section-head light">
-          <p className="chip">Erfolgsgeschichten</p>
           <h2 id="gal-title">Aus unserer Backstube</h2>
           <p>Echte Bestellungen, echte Anlässe. So sieht es aus, wenn ihr uns eure Ideen schickt.</p>
         </div>

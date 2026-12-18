@@ -101,7 +101,6 @@ export function Shop({
     <section className="section shop" id="sortiment" aria-labelledby="shop-title">
       <div className="wrap">
         <div className="section-head">
-          <p className="chip chip-burgundy">Unser Sortiment</p>
           <h2 id="shop-title">Was heute aus dem Ofen kommt</h2>
           <p className="muted">
             {priceNote} Abholung oder Lieferung nach Absprache. Bestellungen bitte mindestens 3 Tage vorher.

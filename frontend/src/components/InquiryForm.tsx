@@ -150,7 +150,6 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
     <section className="section inquiry" id="anfrage" aria-labelledby="inq-title">
       <div className="wrap inquiry-grid">
         <div className="inquiry-intro">
-          <p className="chip chip-burgundy">Wunschtorte &amp; Bestellung</p>
           <h2 id="inq-title">Erzähl uns, was du feierst.</h2>
           <p>
             Geburtstagstorte, Hochzeits-Cupcakes oder einfach eine Box Cookies für zwischendurch –

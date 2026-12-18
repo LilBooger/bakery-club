@@ -10,7 +10,6 @@ export function About() {
           <div className="stamp">EST.<br />2026</div>
         </div>
         <div>
-          <p className="chip chip-burgundy">Über uns</p>
           <h2 id="about-title">Neuer Name, gleiche Liebe.</h2>
           <p>
             Was als <strong>Sisters &amp; Dough</strong> in unserer Küche angefangen hat, heißt jetzt <strong>baked club</strong>.
