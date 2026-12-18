@@ -205,7 +205,7 @@
 
   /* HeroUI an die übrigen Formularfelder angleichen */
   .label { font-size: .92rem; font-weight: 700; }
-  .popover, .select__popover { border: 2px solid var(--burgundy); border-radius: 1rem; }
+  .popover, .select__popover, .date-picker__popover { border: 2px solid var(--burgundy); border-radius: 1rem; }
   .select__trigger, .number-field__group, .date-input-group { min-height: 3rem; font-size: 1rem; }
   .select__trigger { align-items: center; }
   .number-field__input { font-size: 1rem; }

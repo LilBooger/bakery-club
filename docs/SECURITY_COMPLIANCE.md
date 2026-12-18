@@ -84,3 +84,39 @@ sichtbarer Fokus, Kontraste Creme/Burgund > 12:1, `prefers-reduced-motion` stopp
 Das Barrierefreiheitsstärkungsgesetz (BFSG) gilt seit 28.06.2025 für Online-Shops; Kleinstunternehmen,
 die Dienstleistungen anbieten, sind ausgenommen – gute Praxis ist es trotzdem.
 Empfehlung: vor Livegang mit axe DevTools und einem Screenreader (NVDA/VoiceOver) prüfen.
+
+## 7. Kasse und Zahlung
+
+| Risiko | Maßnahme | Ort |
+|---|---|---|
+| Kartendaten auf eigenem Server | Gehostete Bezahlseite (Stripe Checkout) – Eingabe nur bei Stripe, PCI DSS SAQ A | `StripePaymentGateway` |
+| Preis-Manipulation / Mass Assignment | Request enthält keine Preise; Summen nur aus `catalog.json`; unbekannte Felder werden ignoriert; Obergrenze je Bestellung | `OrderService`, `OrderRequest` |
+| Gefälschte „bezahlt“-Meldung | Nur der Webhook setzt `PAID`; HMAC-SHA256-Signatur, laufzeitkonstanter Vergleich, 5-min-Toleranz gegen Replay, Betrag und Referenz werden abgeglichen, idempotent | `StripeWebhookController`, `StripeSignature` |
+| Open Redirect nach dem Bestellen | Frontend leitet nur zu `https://checkout.stripe.com/…` oder zur eigenen Seite; Backend prüft die Stripe-URL ebenfalls | `api.ts`, `StripePaymentGateway` |
+| Betrieb ohne echte Zahlung | Demo-Modus in Produktion verboten; fehlende Schlüssel = Startabbruch (fail closed) | `PaymentConfig` |
+| Daten unbezahlter Bestellungen | Verfall nach 60 min, Löschung nach 30 Tagen | `OrderMaintenanceJob` |
+
+## 8. Eingabeprüfung
+
+Alle Felder werden im Browser (Komfort) und im Backend (verbindlich) mit **denselben Regeln** geprüft
+(`frontend/src/lib/validation.ts` ↔ `InputRules`):
+
+- Strukturierte Felder per Whitelist: Name (Buchstaben, Leerzeichen, `.'-`), E-Mail (ohne Anführungszeichen,
+  Kommentare, CR/LF → keine Mail-Header-Injection), Telefon (Ziffern, `+()/-`), Budget (nur ganze Euro),
+  PLZ (5 Ziffern), Produktwunsch (feste Liste), Produkt-IDs (`[a-z0-9-]`).
+- Freitext (Idee max. 2000 Zeichen, Hinweis max. 300): Unicode-NFC, keine Steuerzeichen/NUL, keine
+  Bidi-Overrides (CVE-2021-42574 „Trojan Source“), keine Zero-Width-Zeichen. Inhalt wird **nicht** verändert,
+  sondern kontextgerecht ausgegeben: React escapt, Benachrichtigung ist reiner Text, SQL nur parametrisiert.
+- Uploads nur JPG/PNG (Magic Bytes, Dekodieren, Neu-Encoding, ClamAV). WebP-Decoder entfernt (CVE-2023-4863).
+
+## 9. Automatisierter Pentest
+
+`backend/src/test/java/de/bakedclub/security/AttackSurfaceTest.java` (42 Fälle) läuft bei jedem Push in der
+CI (`.github/workflows/ci.yml`): XSS, SQL-Injection, Template-/JNDI-Payloads (Log4Shell-Muster), CRLF-Header-
+Injection, Steuer-/Bidi-Zeichen, Preis-Manipulation, Path Traversal, Fremd-Origin, gefälschte/abgelaufene
+Webhooks, Betragsabweichung, Doppelzustellung, interne Endpunkte (`/actuator/env` u. a.), HTTP-Methoden,
+Security-Header. Dazu `npm audit` gegen bekannte CVEs in Frontend-Abhängigkeiten.
+
+**Nicht abgedeckt** (vor dem Start empfohlen): ein externer Scan gegen die echte Domain (z. B. OWASP ZAP
+Baseline, Mozilla Observatory, SSL Labs), Prüfung der Java-Abhängigkeiten gegen die NVD (OWASP
+Dependency-Check oder GitHub Dependabot aktivieren) und ein Lasttest hinter dem Reverse Proxy.

@@ -23,7 +23,7 @@ cd frontend && npm install && npm run dev
 Nur die Oberfläche ohne Backend ansehen: `npm run build:demo && npm run preview`
 (Sortiment aus `catalog.json`, Formularversand wird simuliert).
 
-Tests: `cd backend && mvn test` · `cd frontend && npx tsc -b && npm test`
+Tests: `cd backend && mvn test` · `cd frontend && npx tsc -b && npm test` – laufen bei jedem Push automatisch in GitHub Actions (inkl. Pentest-Suite und `npm audit`).
 
 ## Produktion
 
