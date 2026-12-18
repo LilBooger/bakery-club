@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 import java.time.LocalDate;
 
@@ -30,6 +31,12 @@ class InquiryControllerTest {
     @Autowired MockMvc mvc;
 
     private static final String ORIGIN = "http://localhost:5173";
+
+    /** header() liefert den allgemeinen Builder zurück – daher Header setzen und den Multipart-Builder behalten. */
+    private static MockMultipartHttpServletRequestBuilder withOrigin(MockMultipartHttpServletRequestBuilder b) {
+        b.header("Origin", ORIGIN);
+        return b;
+    }
 
     private static String json(String extra) {
         String date = LocalDate.now().plusDays(10).toString();
@@ -56,7 +63,7 @@ class InquiryControllerTest {
 
     @Test
     void acceptsValidInquiry() throws Exception {
-        mvc.perform(multipart("/api/inquiries").header("Origin", ORIGIN).file(part(json(",\"website\":\"\""))))
+        mvc.perform(withOrigin(multipart("/api/inquiries")).file(part(json(",\"website\":\"\""))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.reference", startsWith("BC-")));
     }
@@ -64,20 +71,20 @@ class InquiryControllerTest {
     @Test
     void rejectsFakeImage() throws Exception {
         var fake = new MockMultipartFile("files", "torte.jpg", "image/jpeg", "<script>alert(1)</script>".getBytes());
-        mvc.perform(multipart("/api/inquiries").header("Origin", ORIGIN).file(part(json(""))).file(fake))
+        mvc.perform(withOrigin(multipart("/api/inquiries")).file(part(json(""))).file(fake))
                 .andExpect(status().isUnprocessableEntity());
     }
 
     @Test
     void rejectsMissingConsent() throws Exception {
-        mvc.perform(multipart("/api/inquiries").header("Origin", ORIGIN).file(part(json("").replace("\"privacyConsent\":true", "\"privacyConsent\":false"))))
+        mvc.perform(withOrigin(multipart("/api/inquiries")).file(part(json("").replace("\"privacyConsent\":true", "\"privacyConsent\":false"))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0]").value("Bitte bestätige die Datenschutzhinweise."));
     }
 
     @Test
     void honeypotIsSilentlyDropped() throws Exception {
-        mvc.perform(multipart("/api/inquiries").header("Origin", ORIGIN).file(part(json(",\"website\":\"http://spam\""))))
+        mvc.perform(withOrigin(multipart("/api/inquiries")).file(part(json(",\"website\":\"http://spam\""))))
                 .andExpect(status().isAccepted());
     }
 
