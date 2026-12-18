@@ -1,53 +1,99 @@
-import { useEffect, useRef } from 'react';
-import { useCart } from '../lib/cart';
-import { formatPrice, priceNote } from '../lib/site';
+import { MinusIcon, PlusIcon, ShoppingBagIcon, Trash2Icon } from 'lucide-react';
+import { useCart } from '@/lib/cart';
+import { formatPrice, priceNote } from '@/lib/site';
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 
 export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lines, totalCents, setQty } = useCart();
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
-  }, [open]);
+  const { lines, count, totalCents, setQty } = useCart();
 
   return (
-    <dialog ref={ref} className="drawer" aria-labelledby="cart-title" onClose={onClose}>
-      <div className="drawer-head">
-        <h2 id="cart-title">Deine Box</h2>
-        <button className="icon-btn" onClick={onClose} aria-label="Box schließen">✕</button>
-      </div>
-      {lines.length === 0 ? (
-        <p className="muted">Noch leer. Leg Cookies, Brownies oder Kuchen aus dem Sortiment hinein.</p>
-      ) : (
-        <>
-          <ul className="cart-lines">
-            {lines.map((l) => (
-              <li key={l.productId}>
-                <div>
-                  <strong>{l.name}</strong>
-                  <span className="muted small">{formatPrice(l.priceCents)} / {l.unit.split(',')[0]}</span>
-                </div>
-                <div className="qty" role="group" aria-label={`Menge ${l.name}`}>
-                  <button onClick={() => setQty(l.productId, l.quantity - 1)} aria-label="Eins weniger">−</button>
-                  <span aria-live="polite">{l.quantity}</span>
-                  <button onClick={() => setQty(l.productId, l.quantity + 1)} aria-label="Eins mehr">+</button>
-                </div>
-                <span className="line-total">{formatPrice(l.quantity * l.priceCents)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="cart-total">
-            Summe <strong>{formatPrice(totalCents)}</strong>
-          </p>
-          <p className="muted small">{priceNote} Ggf. zzgl. Liefergebühr – die nennen wir dir im Angebot.</p>
-          <a className="btn btn-burgundy btn-lg block" href="#anfrage" onClick={onClose}>
-            Weiter: Termin &amp; Kontakt
-          </a>
-        </>
-      )}
-    </dialog>
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" closeLabel="Box schließen" className="gap-0 text-burgundy">
+        <SheetHeader>
+          <SheetTitle>Deine Box</SheetTitle>
+          <SheetDescription>
+            {count === 0 ? 'Noch nichts drin.' : `${count} Artikel – unverbindlich, du fragst nur an.`}
+          </SheetDescription>
+        </SheetHeader>
+
+        {lines.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center text-ink">
+            <div className="grid size-20 place-items-center rounded-full bg-pink-soft text-burgundy">
+              <ShoppingBagIcon className="size-9" aria-hidden="true" />
+            </div>
+            <p className="max-w-64 text-muted-foreground">Leg Cookies, Brownies oder Kuchen aus dem Sortiment hinein.</p>
+            <Button asChild>
+              <a href="#sortiment" onClick={onClose}>Zum Sortiment</a>
+            </Button>
+          </div>
+        ) : (
+          <>
+            <ul className="flex-1 divide-y divide-border overflow-y-auto px-6 text-ink">
+              {lines.map((l) => (
+                <li key={l.productId} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-4">
+                  <div className="min-w-0">
+                    <p className="font-bold leading-snug">{l.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {formatPrice(l.priceCents)} / {l.unit.split(',')[0]}
+                    </p>
+                  </div>
+                  <p className="text-right font-bold tabular-nums">{formatPrice(l.quantity * l.priceCents)}</p>
+
+                  <div className="col-span-2 flex items-center justify-between">
+                    <div role="group" aria-label={`Menge ${l.name}`} className="inline-flex items-center rounded-full border-2 border-burgundy text-burgundy">
+                      <button
+                        type="button"
+                        onClick={() => setQty(l.productId, l.quantity - 1)}
+                        aria-label={l.quantity === 1 ? `${l.name} entfernen` : `${l.name}: eins weniger`}
+                        className="grid size-11 place-items-center rounded-full transition-colors hover:bg-pink-soft"
+                      >
+                        <MinusIcon className="size-4" aria-hidden="true" />
+                      </button>
+                      <span aria-live="polite" className="min-w-7 text-center font-bold tabular-nums">{l.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQty(l.productId, l.quantity + 1)}
+                        aria-label={`${l.name}: eins mehr`}
+                        className="grid size-11 place-items-center rounded-full transition-colors hover:bg-pink-soft"
+                      >
+                        <PlusIcon className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setQty(l.productId, 0)}
+                      aria-label={`${l.name} aus der Box entfernen`}
+                      className="text-muted-foreground"
+                    >
+                      <Trash2Icon aria-hidden="true" />
+                      Entfernen
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <SheetFooter className="border-t-2 border-dashed border-burgundy/40 text-ink">
+              <p className="flex items-baseline justify-between text-lg">
+                Summe <strong className="font-display text-2xl font-normal text-burgundy">{formatPrice(totalCents)}</strong>
+              </p>
+              <p className="text-sm text-muted-foreground">{priceNote} Ggf. zzgl. Liefergebühr – die nennen wir dir im Angebot.</p>
+              <Button asChild size="lg" className="w-full">
+                <a href="#anfrage" onClick={onClose}>Weiter: Termin &amp; Kontakt</a>
+              </Button>
+            </SheetFooter>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }

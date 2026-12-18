@@ -10,6 +10,7 @@ import { About } from './components/About';
 import { InquiryForm } from './components/InquiryForm';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
+import { MobileCartBar } from './components/MobileCartBar';
 import { LegalPage } from './pages/Legal';
 
 const HIGHLIGHTS = ['melt-classic', 'fudge-classic', 'cupcakes-perlen', 'motivtorte'];
@@ -69,6 +70,7 @@ export default function App() {
       </main>
       <Footer />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      {!cartOpen && <MobileCartBar onOpenCart={() => setCartOpen(true)} />}
     </>
   );
 }

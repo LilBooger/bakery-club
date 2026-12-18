@@ -1,9 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import type { InquiryPayload, Occasion } from '../lib/types';
-import { SITE, formatPrice } from '../lib/site';
-import { useCart } from '../lib/cart';
-import { ACCEPTED_MIME, checkUpload } from '../lib/uploads';
-import { sendInquiry, DEMO } from '../lib/api';
+import { CheckIcon, ImagePlusIcon, Loader2Icon, PartyPopperIcon, XIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Input, NativeSelect, Textarea } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { InquiryPayload, Occasion } from '@/lib/types';
+import { SITE, formatPrice } from '@/lib/site';
+import { useCart } from '@/lib/cart';
+import { ACCEPTED_MIME, checkUpload } from '@/lib/uploads';
+import { sendInquiry, DEMO } from '@/lib/api';
 
 const OCCASIONS: { v: Occasion; l: string }[] = [
   { v: 'GEBURTSTAG', l: 'Geburtstag' },
@@ -128,115 +133,167 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
   const errProps = (name: string) =>
     errors[name] ? { 'aria-invalid': true as const, 'aria-describedby': `${f(name)}-err` } : {};
   const Err = ({ name }: { name: string }) =>
-    errors[name] ? <p className="field-err" id={`${f(name)}-err`}>{errors[name]}</p> : null;
+    errors[name] ? (
+      <p className="text-[.88rem] font-semibold text-destructive" id={`${f(name)}-err`}>
+        {errors[name]}
+      </p>
+    ) : null;
+
+  const sectionCls = 'scroll-mt-20 bg-pink-soft py-[clamp(5rem,10vw,8rem)]';
+  const legendCls = 'mb-3 p-0 font-display text-[1.35rem] text-burgundy';
+  const fieldCls = 'grid gap-1.5';
 
   if (status.kind === 'ok') {
     return (
-      <section className="section inquiry" id="anfrage" aria-labelledby="inq-title">
-        <div className="wrap narrow success" role="status">
-          <h2 id="inq-title">Danke, deine Anfrage ist da! ♥</h2>
-          <p>
+      <section className={sectionCls} id="anfrage" aria-labelledby="inq-title">
+        <div className="narrow rounded-xl border-2 border-burgundy bg-paper px-8 py-12 text-center shadow-sticker" role="status">
+          <div className="mx-auto mb-5 grid size-16 place-items-center rounded-full bg-pink text-burgundy">
+            <PartyPopperIcon className="size-8" aria-hidden="true" />
+          </div>
+          <h2 id="inq-title" className="mb-4">Danke, deine Anfrage ist da!</h2>
+          <p className="mb-4">
             Wir melden uns innerhalb von 48 Stunden per E-Mail mit Rückfragen oder einem Angebot.
             Deine Referenz: <strong>{status.ref}</strong>
           </p>
-          {DEMO && <p className="muted small">(Vorschau-Modus: Es wurde nichts übertragen.)</p>}
-          <button className="btn btn-burgundy" onClick={() => setStatus({ kind: 'idle' })}>Neue Anfrage</button>
+          {DEMO && <p className="mb-4 text-sm text-muted-foreground">(Vorschau-Modus: Es wurde nichts übertragen.)</p>}
+          <Button onClick={() => setStatus({ kind: 'idle' })}>Neue Anfrage</Button>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="section inquiry" id="anfrage" aria-labelledby="inq-title">
-      <div className="wrap inquiry-grid">
-        <div className="inquiry-intro">
-          <h2 id="inq-title">Erzähl uns, was du feierst.</h2>
+    <section className={sectionCls} id="anfrage" aria-labelledby="inq-title">
+      <div className="wrap grid items-start gap-14 lg:grid-cols-[.8fr_1.2fr]">
+        <div className="lg:sticky lg:top-[100px]">
+          <h2 id="inq-title" className="mb-4">Erzähl uns, was du feierst.</h2>
           <p>
             Geburtstagstorte, Hochzeits-Cupcakes oder einfach eine Box Cookies für zwischendurch –
             schreib uns deinen Wunsch und häng gern Referenzbilder an. Du bekommst ein unverbindliches Angebot.
           </p>
-          <ol className="steps">
-            <li><span><strong>Anfrage senden</strong> – mit Anlass, Termin und Ideen</span></li>
-            <li><span><strong>Angebot erhalten</strong> – innerhalb von 48 Stunden</span></li>
-            <li><span><strong>Bestätigen</strong> – erst dann wird’s verbindlich</span></li>
+          {/* Echte Abfolge → nummerierte Schritte sind hier berechtigt */}
+          <ol className="mt-8 grid gap-4">
+            {[
+              ['Anfrage senden', 'mit Anlass, Termin und Ideen'],
+              ['Angebot erhalten', 'innerhalb von 48 Stunden'],
+              ['Bestätigen', 'erst dann wird’s verbindlich'],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex items-baseline gap-3.5">
+                <span aria-hidden="true" className="grid size-9 flex-none translate-y-2.5 place-items-center rounded-full bg-burgundy font-display text-cream">
+                  {i + 1}
+                </span>
+                <span><strong>{t}</strong> – {d}</span>
+              </li>
+            ))}
           </ol>
         </div>
 
-        <form ref={formRef} className="form" onSubmit={onSubmit} noValidate aria-describedby={`${uid}-req`}>
-          <p id={`${uid}-req`} className="muted small">Pflichtfelder sind mit * markiert.</p>
+        <form
+          ref={formRef}
+          onSubmit={onSubmit}
+          noValidate
+          aria-describedby={`${uid}-req`}
+          className="grid gap-6 rounded-xl border-2 border-burgundy bg-paper p-[clamp(1.4rem,3vw,2.4rem)] shadow-sticker"
+        >
+          <p id={`${uid}-req`} className="text-sm text-muted-foreground">Pflichtfelder sind mit * markiert.</p>
 
           {lines.length > 0 && (
-            <fieldset className="cart-summary">
-              <legend>Deine Box</legend>
-              <ul>
+            <fieldset className="rounded-lg bg-pink-soft px-5 py-4">
+              <legend className="sr-only">Deine Box</legend>
+              <p className="mb-2 font-display text-lg text-burgundy" aria-hidden="true">Deine Box</p>
+              <ul className="grid gap-1">
                 {lines.map((l) => (
-                  <li key={l.productId}>
-                    {l.quantity} × {l.name} <span>{formatPrice(l.quantity * l.priceCents)}</span>
+                  <li key={l.productId} className="flex justify-between gap-4">
+                    {l.quantity} × {l.name} <span className="tabular-nums">{formatPrice(l.quantity * l.priceCents)}</span>
                   </li>
                 ))}
               </ul>
-              <p className="total">Zwischensumme <strong>{formatPrice(totalCents)}</strong></p>
+              <p className="mt-2 flex justify-between border-t-2 border-dashed border-burgundy pt-2">
+                Zwischensumme <strong className="tabular-nums">{formatPrice(totalCents)}</strong>
+              </p>
             </fieldset>
           )}
 
-          <fieldset>
-            <legend>Was dürfen wir backen?</legend>
-            <div className="chips-select" role="radiogroup" aria-label="Produktwunsch">
+          <fieldset className="grid gap-4">
+            <legend className={legendCls}>Was dürfen wir backen?</legend>
+            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Produktwunsch">
               {WISHES.map((w) => (
-                <label key={w} className={wish === w ? 'pill active' : 'pill'}>
-                  <input type="radio" name="productWish" value={w} checked={wish === w} onChange={() => setWish(w)} />
+                <label
+                  key={w}
+                  className={cn(
+                    'relative inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-burgundy px-4 text-[.9rem] font-bold text-burgundy transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-burgundy',
+                    wish === w ? 'bg-burgundy text-cream' : 'hover:bg-pink-soft',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="productWish"
+                    value={w}
+                    checked={wish === w}
+                    onChange={() => setWish(w)}
+                    className="absolute inset-0 cursor-pointer opacity-0"
+                  />
+                  {wish === w && <CheckIcon className="size-4" aria-hidden="true" />}
                   {w}
                 </label>
               ))}
             </div>
-            <div className="row">
-              <div className="field">
-                <label htmlFor={f('occasion')}>Anlass *</label>
-                <select id={f('occasion')} name="occasion" defaultValue="GEBURTSTAG" required>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className={fieldCls}>
+                <Label htmlFor={f('occasion')}>Anlass *</Label>
+                <NativeSelect id={f('occasion')} name="occasion" defaultValue="GEBURTSTAG" required>
                   {OCCASIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-                </select>
+                </NativeSelect>
               </div>
-              <div className="field">
-                <label htmlFor={f('servings')}>Personen / Stückzahl</label>
-                <input id={f('servings')} name="servings" type="number" min={1} max={500} inputMode="numeric" />
+              <div className={fieldCls}>
+                <Label htmlFor={f('servings')}>Personen / Stückzahl</Label>
+                <Input id={f('servings')} name="servings" type="number" min={1} max={500} inputMode="numeric" />
               </div>
             </div>
-            <div className="row">
-              <div className="field">
-                <label htmlFor={f('desiredDate')}>Wunschtermin *</label>
-                <input id={f('desiredDate')} name="desiredDate" type="date" min={earliest} required {...errProps('desiredDate')} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className={fieldCls}>
+                <Label htmlFor={f('desiredDate')}>Wunschtermin *</Label>
+                <Input id={f('desiredDate')} name="desiredDate" type="date" min={earliest} required {...errProps('desiredDate')} />
                 <Err name="desiredDate" />
               </div>
-              <div className="field">
-                <span className="label" id={f('fulfil')}>Abholung oder Lieferung</span>
-                <div className="radio-row" role="radiogroup" aria-labelledby={f('fulfil')}>
-                  <label><input type="radio" name="fulfilment" value="ABHOLUNG" defaultChecked /> Abholung</label>
-                  <label><input type="radio" name="fulfilment" value="LIEFERUNG" /> Lieferung</label>
+              <div className={fieldCls}>
+                <span className="text-[.92rem] font-bold" id={f('fulfil')}>Abholung oder Lieferung</span>
+                <div className="flex min-h-12 items-center gap-5" role="radiogroup" aria-labelledby={f('fulfil')}>
+                  {[['ABHOLUNG', 'Abholung'], ['LIEFERUNG', 'Lieferung']].map(([v, l]) => (
+                    <label key={v} className="inline-flex min-h-11 items-center gap-2 font-semibold">
+                      <input type="radio" name="fulfilment" value={v} defaultChecked={v === 'ABHOLUNG'} className="size-5 accent-burgundy" />
+                      {l}
+                    </label>
+                  ))}
                 </div>
               </div>
             </div>
-            <div className="field">
-              <label htmlFor={f('budget')}>Budget (optional)</label>
-              <input id={f('budget')} name="budget" maxLength={40} placeholder="z. B. 60–80 €" />
+            <div className={fieldCls}>
+              <Label htmlFor={f('budget')}>Budget (optional)</Label>
+              <Input id={f('budget')} name="budget" maxLength={40} placeholder="z. B. 60–80 €" />
             </div>
-            <div className="field">
-              <label htmlFor={f('message')}>Deine Idee *</label>
-              <textarea
+            <div className={fieldCls}>
+              <Label htmlFor={f('message')}>Deine Idee *</Label>
+              <Textarea
                 id={f('message')} name="message" rows={5} maxLength={3000} required
-                placeholder="Farben, Motiv, Geschmack, Schriftzug, Allergien …" {...errProps('message')}
+                aria-describedby={errors.message ? `${f('message')}-err` : `${f('message')}-hint`}
+                aria-invalid={errors.message ? true : undefined}
               />
+              <p id={`${f('message')}-hint`} className="text-sm text-muted-foreground">
+                Farben, Motiv, Geschmack, Schriftzug und eventuelle Allergien.
+              </p>
               <Err name="message" />
             </div>
           </fieldset>
 
-          <fieldset>
-            <legend>Referenzbilder (optional)</legend>
-            <p className="muted small" id={f('files-hint')}>
+          <fieldset className="grid gap-3">
+            <legend className={legendCls}>Referenzbilder (optional)</legend>
+            <p className="text-sm text-muted-foreground" id={f('files-hint')}>
               Bis zu {SITE.maxUploadFiles} Bilder als JPG, PNG oder WebP, je max. {SITE.maxUploadMb} MB.
               Wir entfernen Metadaten (z. B. Standort) automatisch. Bitte lade nur Bilder hoch, an denen du die Rechte hast,
               und keine Fotos, auf denen Personen erkennbar sind.
             </p>
-            <div className="dropzone">
+            <div className="relative grid place-items-center gap-2 rounded-lg border-2 border-dashed border-burgundy bg-pink-soft p-6 text-center text-burgundy transition-colors hover:bg-pink/50 has-[:disabled]:opacity-50 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-burgundy">
               <input
                 ref={fileInput}
                 id={f('files')}
@@ -246,67 +303,87 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
                 aria-describedby={f('files-hint')}
                 disabled={files.length >= SITE.maxUploadFiles}
                 onChange={(e) => onFiles(e.target.files)}
+                className="absolute inset-0 cursor-pointer opacity-0 disabled:cursor-not-allowed"
               />
+              <ImagePlusIcon className="size-7" aria-hidden="true" />
               <label htmlFor={f('files')}>
                 <strong>Bilder auswählen</strong> oder hierher ziehen
               </label>
+              <span className="text-sm">{files.length} von {SITE.maxUploadFiles}</span>
             </div>
             {fileErrors.length > 0 && (
-              <ul className="field-err" role="alert">{fileErrors.map((e) => <li key={e}>{e}</li>)}</ul>
+              <ul className="grid gap-1 text-[.88rem] font-semibold text-destructive" role="alert">
+                {fileErrors.map((e) => <li key={e}>{e}</li>)}
+              </ul>
             )}
             {files.length > 0 && (
-              <ul className="thumbs">
+              <ul className="flex flex-wrap gap-3">
                 {files.map((a, i) => (
-                  <li key={a.url}>
-                    <img src={a.url} alt={`Vorschau Referenzbild ${i + 1}`} />
-                    <button type="button" onClick={() => removeFile(i)} aria-label={`Referenzbild ${i + 1} entfernen`}>✕</button>
+                  <li key={a.url} className="relative">
+                    <img src={a.url} alt={`Vorschau Referenzbild ${i + 1}`} className="size-24 rounded-md border-2 border-burgundy object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removeFile(i)}
+                      aria-label={`Referenzbild ${i + 1} entfernen`}
+                      className="absolute -top-3 -right-3 grid size-9 place-items-center rounded-full border-2 border-burgundy bg-cream text-burgundy hover:bg-pink"
+                    >
+                      <XIcon className="size-4" aria-hidden="true" />
+                    </button>
                   </li>
                 ))}
               </ul>
             )}
           </fieldset>
 
-          <fieldset>
-            <legend>Wie erreichen wir dich?</legend>
-            <div className="row">
-              <div className="field">
-                <label htmlFor={f('name')}>Name *</label>
-                <input id={f('name')} name="name" autoComplete="name" maxLength={100} required {...errProps('name')} />
+          <fieldset className="grid gap-4">
+            <legend className={legendCls}>Wie erreichen wir dich?</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className={fieldCls}>
+                <Label htmlFor={f('name')}>Name *</Label>
+                <Input id={f('name')} name="name" autoComplete="name" maxLength={100} required {...errProps('name')} />
                 <Err name="name" />
               </div>
-              <div className="field">
-                <label htmlFor={f('email')}>E-Mail *</label>
-                <input id={f('email')} name="email" type="email" autoComplete="email" maxLength={254} required {...errProps('email')} />
+              <div className={fieldCls}>
+                <Label htmlFor={f('email')}>E-Mail *</Label>
+                <Input id={f('email')} name="email" type="email" autoComplete="email" maxLength={254} required {...errProps('email')} />
                 <Err name="email" />
               </div>
             </div>
-            <div className="field">
-              <label htmlFor={f('phone')}>Telefon (optional, für Rückfragen)</label>
-              <input id={f('phone')} name="phone" type="tel" autoComplete="tel" maxLength={30} />
+            <div className={fieldCls}>
+              <Label htmlFor={f('phone')}>Telefon (optional, für Rückfragen)</Label>
+              <Input id={f('phone')} name="phone" type="tel" autoComplete="tel" maxLength={30} />
             </div>
             {/* Honeypot gegen Spam-Bots – für Menschen unsichtbar */}
-            <div className="hp" aria-hidden="true">
+            <div className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">
               <label htmlFor={f('website')}>Website</label>
               <input id={f('website')} name="website" tabIndex={-1} autoComplete="off" />
             </div>
           </fieldset>
 
-          <div className="consent">
-            <input id={f('privacyConsent')} type="checkbox" name="privacyConsent" required {...errProps('privacyConsent')} />
-            <label htmlFor={f('privacyConsent')}>
-              Ich habe die <a href="#/datenschutz" target="_blank" rel="noopener">Datenschutzhinweise</a> gelesen. Meine Angaben
-              und Bilder werden nur zur Bearbeitung dieser Anfrage verwendet und spätestens {SITE.retentionDays} Tage nach
-              Abschluss gelöscht. *
-            </label>
+          <div className="grid gap-1.5">
+            <div className="flex items-start gap-3 text-[.92rem]">
+              <input
+                id={f('privacyConsent')} type="checkbox" name="privacyConsent" required
+                className="mt-0.5 size-5 flex-none accent-burgundy" {...errProps('privacyConsent')}
+              />
+              <label htmlFor={f('privacyConsent')}>
+                Ich habe die <a href="#/datenschutz" target="_blank" rel="noopener" className="font-semibold underline">Datenschutzhinweise</a> gelesen.
+                Meine Angaben und Bilder werden nur zur Bearbeitung dieser Anfrage verwendet und spätestens {SITE.retentionDays} Tage
+                nach Abschluss gelöscht. *
+              </label>
+            </div>
+            <Err name="privacyConsent" />
           </div>
-          <Err name="privacyConsent" />
 
-          {status.kind === 'error' && <p className="alert" role="alert">{status.msg}</p>}
+          {status.kind === 'error' && (
+            <p role="alert" className="rounded-md border-2 border-destructive bg-[#fde2e2] px-4 py-3.5 text-[#7a1212]">{status.msg}</p>
+          )}
 
-          <button className="btn btn-burgundy btn-lg" type="submit" disabled={status.kind === 'sending'}>
+          <Button type="submit" size="lg" disabled={status.kind === 'sending'} aria-busy={status.kind === 'sending'} className="justify-self-start">
+            {status.kind === 'sending' && <Loader2Icon className="animate-spin" aria-hidden="true" />}
             {status.kind === 'sending' ? 'Wird gesendet …' : 'Unverbindlich anfragen'}
-          </button>
-          <p className="muted small">
+          </Button>
+          <p className="text-sm text-muted-foreground">
             Mit dem Absenden entsteht noch kein Kaufvertrag. Verbindlich wird es erst, wenn du unser Angebot bestätigst.
           </p>
         </form>
