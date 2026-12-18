@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { MessageCircleHeartIcon, MinusIcon, PlusIcon, ShoppingBagIcon } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ChevronDownIcon, MessageCircleHeartIcon, MinusIcon, PlusIcon, ShoppingBagIcon } from 'lucide-react';
 import type { Catalog, Product } from '@/lib/types';
 import { formatPrice, priceNote } from '@/lib/site';
 import { ALLERGENS, splitHighlights } from '@/lib/allergens';
@@ -80,6 +80,64 @@ function QuantityStepper({ value, onChange, max, label }: { value: number; onCha
   );
 }
 
+/**
+ * Aufklappbarer Bereich „Zutaten & Allergene“.
+ * Statt <details> (springt ohne Übergang auf) wird die Höhe per Grid-Trick animiert:
+ * grid-template-rows 0fr → 1fr lässt sich weich überblenden, ohne die Inhaltshöhe zu kennen.
+ */
+function Ingredients({ product }: { product: Product }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="rounded-md bg-pink-soft text-sm">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className="flex min-h-11 w-full items-center justify-between gap-2 px-4 font-bold text-burgundy"
+      >
+        Zutaten &amp; Allergene
+        <ChevronDownIcon
+          aria-hidden="true"
+          className={cn('size-4 transition-transform duration-300 ease-out', open && 'rotate-180')}
+        />
+      </button>
+      <div
+        id={id}
+        role="region"
+        aria-label={`Zutaten und Allergene ${product.name}`}
+        inert={!open}
+        className={cn(
+          'grid transition-[grid-template-rows,opacity] duration-300 ease-out',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        )}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="px-4 pb-4">
+            <p>
+              {splitHighlights(product.ingredients).map((s, i) =>
+                s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>,
+              )}
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Enthaltene Allergene">
+              {product.allergens.map((a) => (
+                <li key={a}>
+                  <Badge variant="outline" className="bg-paper">{ALLERGENS[a]}</Badge>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-muted-foreground">
+              Wir backen in einer Küche, in der alle Zutaten unseres Sortiments verarbeitet werden. Spuren anderer
+              Allergene können wir nicht ausschließen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ProductDetail({
   product,
   onClose,
@@ -107,7 +165,7 @@ function ProductDetail({
       }}
     >
       {product && (
-        <DialogContent className="max-w-2xl gap-0 p-0 sm:grid-cols-[.9fr_1.1fr]">
+        <DialogContent className="top-[6dvh] max-h-[88dvh] max-w-2xl translate-y-0 gap-0 p-0 sm:grid-cols-[.9fr_1.1fr]">
           <div className={cn('grid aspect-[4/3] place-items-center p-6 sm:aspect-auto sm:rounded-l-[20px]', TINT[product.category])}>
             <ProductVisual product={product} large />
           </div>
@@ -123,25 +181,7 @@ function ProductDetail({
             </div>
             <DialogDescription className="text-ink">{product.description}</DialogDescription>
 
-            <details className="rounded-md bg-pink-soft px-4 py-3 text-sm">
-              <summary className="cursor-pointer py-1 font-bold text-burgundy">Zutaten &amp; Allergene</summary>
-              <p className="mt-2">
-                {splitHighlights(product.ingredients).map((s, i) =>
-                  s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>,
-                )}
-              </p>
-              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Enthaltene Allergene">
-                {product.allergens.map((a) => (
-                  <li key={a}>
-                    <Badge variant="outline" className="bg-paper">{ALLERGENS[a]}</Badge>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 text-muted-foreground">
-                Wir backen in einer Küche, in der alle Zutaten unseres Sortiments verarbeitet werden. Spuren anderer
-                Allergene können wir nicht ausschließen.
-              </p>
-            </details>
+            <Ingredients product={product} />
 
             {product.orderable ? (
               <div className="flex flex-wrap items-center gap-3">

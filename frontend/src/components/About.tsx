@@ -1,7 +1,6 @@
 import { CakeSliceIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HeartDoodle } from './Doodles';
-import { Picture } from './Picture';
 
 /** Über uns: Foto-Collage (Repo) auf dem dunklen Abschluss mit Bogenkante (ZIP). */
 export function About() {
