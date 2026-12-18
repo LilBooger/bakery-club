@@ -1,5 +1,10 @@
 /* baked club – Tailwind v4 + shadcn/ui. Markenfarben aus dem neuen Branding, als shadcn-Tokens abgebildet. */
-@import 'tailwindcss';
+/* Quellen explizit angeben statt automatischer Erkennung: Die Auto-Erkennung überspringt alles, was
+   irgendeine .gitignore (auch in übergeordneten Ordnern oder global) ausschließt – dann fehlen sämtliche
+   Utility-Klassen. Pfade sind relativ zu dieser Datei. */
+@import 'tailwindcss' source(none);
+@source '../';
+@source '../../index.html';
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
