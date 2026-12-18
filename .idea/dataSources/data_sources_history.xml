@@ -1,0 +1,80 @@
+<DataSourcesHistory>
+  <DataSourceFromHistory isRemovedFromProject="true">
+    <data-source source="LOCAL" name="jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE [DEBUG]" group="​BakedClubApplication" uuid="831c4c20-ebfd-4e0e-9b70-c96f5610546f">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
+      <driver-ref>h2.unified</driver-ref>
+      <synchronize>true</synchronize>
+      <imported>true</imported>
+      <jdbc-driver>org.h2.Driver</jdbc-driver>
+      <jdbc-url>jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE</jdbc-url>
+      <user-name>sa</user-name>
+      <schema-mapping />
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </DataSourceFromHistory>
+  <DataSourceFromHistory isRemovedFromProject="true">
+    <data-source source="LOCAL" name="jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE [DEBUG]" group="​BakedClubApplication" uuid="dd5ff612-17b6-42a9-9be6-c9ddd3dde107">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
+      <driver-ref>h2.unified</driver-ref>
+      <synchronize>true</synchronize>
+      <imported>true</imported>
+      <jdbc-driver>org.h2.Driver</jdbc-driver>
+      <jdbc-url>jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE</jdbc-url>
+      <user-name>sa</user-name>
+      <schema-mapping />
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </DataSourceFromHistory>
+  <DataSourceFromHistory isRemovedFromProject="true">
+    <data-source source="LOCAL" name="jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE [DEBUG]" group="​BakedClubApplication" uuid="3ea64589-459f-4909-8ccd-fe2b8799acfa">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
+      <driver-ref>h2.unified</driver-ref>
+      <synchronize>true</synchronize>
+      <imported>true</imported>
+      <jdbc-driver>org.h2.Driver</jdbc-driver>
+      <jdbc-url>jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE</jdbc-url>
+      <user-name>sa</user-name>
+      <schema-mapping />
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </DataSourceFromHistory>
+  <DataSourceFromHistory isRemovedFromProject="true">
+    <data-source source="LOCAL" name="jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE [DEBUG]" group="​BakedClubApplication" uuid="c063a72d-38a0-4a6c-9ca4-ba45f3ffcca6">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
+      <driver-ref>h2.unified</driver-ref>
+      <synchronize>true</synchronize>
+      <imported>true</imported>
+      <jdbc-driver>org.h2.Driver</jdbc-driver>
+      <jdbc-url>jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE</jdbc-url>
+      <user-name>sa</user-name>
+      <schema-mapping />
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </DataSourceFromHistory>
+  <DataSourceFromHistory isRemovedFromProject="true">
+    <data-source source="LOCAL" name="jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE [DEBUG]" group="​BakedClubApplication" uuid="45cc369d-32ef-40cc-b531-36d63a278270">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
+      <driver-ref>h2.unified</driver-ref>
+      <synchronize>true</synchronize>
+      <imported>true</imported>
+      <jdbc-driver>org.h2.Driver</jdbc-driver>
+      <jdbc-url>jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE</jdbc-url>
+      <user-name>sa</user-name>
+      <schema-mapping />
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </DataSourceFromHistory>
+  <DataSourceFromHistory isRemovedFromProject="true">
+    <data-source source="LOCAL" name="jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE [DEBUG]" group="​BakedClubApplication" uuid="da1f5b5f-c45a-4458-88a3-eda735a730ff">
+      <database-info product="" version="" jdbc-version="" driver-name="" driver-version="" dbms="H2" />
+      <driver-ref>h2.unified</driver-ref>
+      <synchronize>true</synchronize>
+      <imported>true</imported>
+      <jdbc-driver>org.h2.Driver</jdbc-driver>
+      <jdbc-url>jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE</jdbc-url>
+      <user-name>sa</user-name>
+      <schema-mapping />
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </DataSourceFromHistory>
+</DataSourcesHistory>
