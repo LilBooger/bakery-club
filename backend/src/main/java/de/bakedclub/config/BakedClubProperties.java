@@ -22,7 +22,7 @@ public record BakedClubProperties(
             @DefaultValue("3") int maxFiles,
             @DefaultValue("5242880") long maxFileBytes,
             @DefaultValue("6000") int maxSidePx,
-            @DefaultValue("36000000") long maxPixels
+            @DefaultValue("16000000") long maxPixels
     ) {}
 
     public record RateLimit(

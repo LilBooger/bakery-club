@@ -7,11 +7,14 @@ import '@fontsource-variable/dm-sans';
 import './styles/global.css';
 import App from './App';
 import { CartProvider } from './lib/cart';
+import { ToastProvider } from './lib/toast';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <CartProvider>
-      <App />
+      <ToastProvider>
+        <App />
+      </ToastProvider>
     </CartProvider>
   </StrictMode>,
 );

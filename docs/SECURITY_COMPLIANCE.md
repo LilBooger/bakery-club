@@ -13,7 +13,7 @@ mehrstufig („defense in depth“):
 | Schadsoftware / Makros | ClamAV-Scan der Originaldatei, **fail-closed** (Scanner weg = kein Upload) | `ClamAvScanner` |
 | Falscher Dateityp (`.php` als `.jpg`) | Erkennung nur über Magic Bytes; Dateiname/Content-Type des Clients werden ignoriert. Erlaubt: JPEG, PNG, WebP | `ImageSanitizer.sniff` |
 | Polyglot-Dateien (JPEG + HTML/ZIP) | Vollständiges Dekodieren und **Neu-Encoding** der Pixel – angehängte Daten gehen verloren | `ImageSanitizer` |
-| Dekompressionsbombe / Pixel-Flood | Abmessungen aus dem Header prüfen, *bevor* dekodiert wird (max. 6000 px / 36 MP) | `ImageSanitizer.decodeSafely` |
+| Dekompressionsbombe / Pixel-Flood | Abmessungen aus dem Header prüfen, *bevor* dekodiert wird (max. 6000 px / 16 MP; zusätzlich Vorprüfung im Browser) | `ImageSanitizer.decodeSafely` |
 | Metadaten (GPS, Kamera, Name) | Werden beim Neu-Encoding verworfen (Datenschutz!) | `ImageSanitizer.encode` |
 | Animierte/mehrseitige Dateien | Abgelehnt | `ImageSanitizer` |
 | DoS über Größe/Anzahl | 5 MB/Datei, 16 MB/Request, max. 3 Dateien, Caddy-Limit 17 MB, Rate-Limit 5/10 min pro IP **vor** dem Parsen | `application.yml`, `InquiryRateLimitFilter`, `Caddyfile` |
@@ -37,6 +37,7 @@ Transparenz), `AttachmentStorageTest` (Rechte, Traversal), `InquiryControllerTes
   `read_only`, `cap_drop: ALL`, DB und ClamAV nur im internen Netz.
 - **Geheimnisse:** nur über Umgebungsvariablen (`.env`, nicht im Git).
 - **CSRF:** API ist zustandslos ohne Cookies. Bei einem späteren Admin-Login mit Session → CSRF aktivieren.
+- **Herkunftsprüfung:** `POST /api/inquiries` verlangt einen `Origin`-Header aus `bakedclub.allowed-origins` oder die eigene Origin (`OriginCheckFilter`, vor Rate-Limit und Multipart-Parsing). So können fremde Seiten das Formular nicht über die Browser ihrer Besucher absenden und das IP-basierte Rate-Limit nicht auf viele IPs verteilen. Ersetzt keinen Bot-Schutz.
 
 ## 3. Zuordnung zu ISO/IEC 27001:2022 Anhang A (technische Controls)
 

@@ -24,6 +24,8 @@ public record Catalog(List<Category> categories, List<Product> products) {
             boolean orderable,
             String badge,
             String illustration,
+            /** Freigestelltes Produktfoto (WebP mit Transparenz) für die Sortimentskarte */
+            String photo,
             String image,
             List<String> allergens,
             String ingredients

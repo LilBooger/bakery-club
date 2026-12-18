@@ -1,147 +1,250 @@
 import { useState } from 'react';
-import { CheckIcon, InfoIcon, MessageCircleHeartIcon, PlusIcon } from 'lucide-react';
+import { MessageCircleHeartIcon, MinusIcon, PlusIcon, ShoppingBagIcon } from 'lucide-react';
 import type { Catalog, Product } from '@/lib/types';
 import { formatPrice, priceNote } from '@/lib/site';
 import { ALLERGENS, splitHighlights } from '@/lib/allergens';
-import { useCart } from '@/lib/cart';
+import { MAX_QTY, useCart } from '@/lib/cart';
+import { useToast } from '@/lib/toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Rays } from './Doodles';
 import { Illustration } from './Illustration';
 import { Picture } from './Picture';
 
-const MEDIA_BG: Record<string, string> = {
-  cookies: 'bg-pink',
-  brownies: 'bg-brownie',
-  cupcakes: 'bg-pink-soft',
-  kuchen: 'bg-pink-soft',
+/** Kartenfarben je Kategorie – Töne aus dem ZIP-Entwurf, passend zu den freigestellten Fotos. */
+export const TINT: Record<string, string> = {
+  cookies: 'bg-[#f9d5dc]',
+  brownies: 'bg-[#f2dec7]',
+  cupcakes: 'bg-[#f7d8c6]',
+  kuchen: 'bg-[#e5e7cc]',
 };
 
-function ProductInfo({ product }: { product: Product }) {
+/** Bildbereich einer Karte: freigestelltes Foto > Backstuben-Foto > Illustration. */
+export function ProductVisual({ product, large = false }: { product: Product; large?: boolean }) {
+  if (product.photo) {
+    return (
+      <img
+        src={`./img/${product.photo}`}
+        alt=""
+        width={627}
+        height={627}
+        loading={large ? 'eager' : 'lazy'}
+        decoding="async"
+        className="size-full object-contain transition-transform duration-300 group-hover:scale-105"
+      />
+    );
+  }
+  if (product.image) {
+    return (
+      <Picture
+        slug={product.image}
+        alt=""
+        sizes={large ? '520px' : '(max-width: 640px) 46vw, 280px'}
+        className="size-full"
+        imgClassName="size-full rounded-[14px] object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+      />
+    );
+  }
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="link" size="inline" className="-my-2.5 self-start py-3.5">
-          <InfoIcon aria-hidden="true" />
-          Zutaten &amp; Allergene
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogTitle>{product.name}</DialogTitle>
-        <DialogDescription className="sr-only">Zutatenverzeichnis und Allergene</DialogDescription>
-        <div>
-          <h3 className="mb-1 font-sans text-sm font-bold">Zutaten</h3>
-          <p>
-            {splitHighlights(product.ingredients).map((s, i) =>
-              s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>,
+    <div className="grid size-full place-items-center text-burgundy transition-transform duration-300 group-hover:scale-105 [&_.illu]:h-auto [&_.illu]:w-[82%]">
+      <Illustration kind={product.illustration} title={product.name} />
+    </div>
+  );
+}
+
+function QuantityStepper({ value, onChange, max, label }: { value: number; onChange: (n: number) => void; max: number; label: string }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex items-center rounded-full border-2 border-burgundy text-burgundy">
+      <button
+        type="button"
+        onClick={() => onChange(value - 1)}
+        disabled={value <= 1}
+        aria-label="Eins weniger"
+        className="grid size-11 place-items-center rounded-full transition-colors hover:bg-pink-soft disabled:opacity-40"
+      >
+        <MinusIcon className="size-4" aria-hidden="true" />
+      </button>
+      <span aria-live="polite" className="min-w-7 text-center font-bold tabular-nums">{value}</span>
+      <button
+        type="button"
+        onClick={() => onChange(value + 1)}
+        disabled={value >= max}
+        aria-label="Eins mehr"
+        className="grid size-11 place-items-center rounded-full transition-colors hover:bg-pink-soft disabled:opacity-40"
+      >
+        <PlusIcon className="size-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+function ProductDetail({
+  product,
+  onClose,
+  onAdd,
+  onInquire,
+}: {
+  product: Product | null;
+  onClose: () => void;
+  onAdd: (p: Product, qty: number) => void;
+  onInquire: (p: Product) => void;
+}) {
+  const { quantityOf } = useCart();
+  const [qty, setQty] = useState(1);
+  const room = product ? MAX_QTY - quantityOf(product.id) : 0;
+  const n = Math.min(qty, Math.max(1, room));
+
+  return (
+    <Dialog
+      open={product !== null}
+      onOpenChange={(o) => {
+        if (!o) {
+          onClose();
+          setQty(1);
+        }
+      }}
+    >
+      {product && (
+        <DialogContent className="max-w-2xl gap-0 p-0 sm:grid-cols-[.9fr_1.1fr]">
+          <div className={cn('grid aspect-[4/3] place-items-center p-6 sm:aspect-auto sm:rounded-l-[20px]', TINT[product.category])}>
+            <ProductVisual product={product} large />
+          </div>
+          <div className="grid content-start gap-4 p-6 sm:pt-8">
+            <div>
+              {product.badge && <Badge className="mb-2">{product.badge}</Badge>}
+              <DialogTitle>{product.name}</DialogTitle>
+              <p className="mt-1 font-display text-2xl text-burgundy">
+                {product.fromPrice && 'ab '}
+                {formatPrice(product.priceCents)}
+                <span className="font-sans text-sm font-semibold text-muted-foreground"> / {product.unit}</span>
+              </p>
+            </div>
+            <DialogDescription className="text-ink">{product.description}</DialogDescription>
+
+            <details className="rounded-md bg-pink-soft px-4 py-3 text-sm">
+              <summary className="cursor-pointer py-1 font-bold text-burgundy">Zutaten &amp; Allergene</summary>
+              <p className="mt-2">
+                {splitHighlights(product.ingredients).map((s, i) =>
+                  s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>,
+                )}
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Enthaltene Allergene">
+                {product.allergens.map((a) => (
+                  <li key={a}>
+                    <Badge variant="outline" className="bg-paper">{ALLERGENS[a]}</Badge>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-muted-foreground">
+                Wir backen in einer Küche, in der alle Zutaten unseres Sortiments verarbeitet werden. Spuren anderer
+                Allergene können wir nicht ausschließen.
+              </p>
+            </details>
+
+            {product.orderable ? (
+              <div className="flex flex-wrap items-center gap-3">
+                <QuantityStepper value={n} onChange={setQty} max={Math.max(1, room)} label={`Menge ${product.name}`} />
+                <Button
+                  disabled={room <= 0}
+                  onClick={() => {
+                    onAdd(product, n);
+                    setQty(1);
+                  }}
+                  className="flex-1"
+                >
+                  <ShoppingBagIcon aria-hidden="true" />
+                  {room <= 0 ? `${MAX_QTY} in der Box` : `In die Box – ${formatPrice(n * product.priceCents)}`}
+                </Button>
+              </div>
+            ) : (
+              <Button variant="pink" onClick={() => onInquire(product)}>
+                <MessageCircleHeartIcon aria-hidden="true" />
+                Individuell anfragen
+              </Button>
             )}
-          </p>
-        </div>
-        <div>
-          <h3 className="mb-2 font-sans text-sm font-bold">Enthält folgende Allergene</h3>
-          <ul className="flex flex-wrap gap-1.5">
-            {product.allergens.map((a) => (
-              <li key={a}>
-                <Badge variant="secondary">{ALLERGENS[a]}</Badge>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Wir backen in einer Küche, in der alle Zutaten unseres Sortiments verarbeitet werden. Spuren anderer Allergene
-          können wir nicht ausschließen.
-        </p>
-        <DialogClose asChild>
-          <Button className="justify-self-start">Schließen</Button>
-        </DialogClose>
-      </DialogContent>
+          </div>
+        </DialogContent>
+      )}
     </Dialog>
   );
 }
 
-function ProductCard({ product, onInquire }: { product: Product; onInquire: (p: Product) => void }) {
-  const { add } = useCart();
-  const [added, setAdded] = useState(false);
+function ProductCard({
+  product,
+  onOpen,
+  onAdd,
+  onInquire,
+}: {
+  product: Product;
+  onOpen: () => void;
+  onAdd: () => void;
+  onInquire: () => void;
+}) {
+  const { quantityOf } = useCart();
+  const inBox = quantityOf(product.id);
 
   return (
-    <article
-      id={`p-${product.id}`}
-      aria-labelledby={`n-${product.id}`}
-      className="relative flex overflow-hidden rounded-lg border-2 border-burgundy bg-card shadow-sticker-sm sm:flex-col sm:shadow-sticker"
-    >
-      {product.badge && <Badge className="absolute top-2 left-2 z-10 text-[.7rem] sm:top-3.5 sm:left-3.5">{product.badge}</Badge>}
-
-      <div
-        className={cn(
-          'grid w-[36%] flex-none place-items-center overflow-hidden border-r-2 border-burgundy text-burgundy sm:aspect-[1/.85] sm:w-auto sm:border-r-0 sm:border-b-2 [&_.illu]:h-auto [&_.illu]:w-[90%] sm:[&_.illu]:w-[72%]',
-          MEDIA_BG[product.category] ?? 'bg-pink-soft',
-        )}
+    <article id={`p-${product.id}`} className={cn('group relative rounded-[22px] transition-shadow hover:shadow-sticker-sm', TINT[product.category])}>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${product.name}: Details, Zutaten und Allergene`}
+        className="flex size-full flex-col rounded-[22px] p-3.5 text-left sm:p-5"
       >
-        {product.image ? (
-          <Picture
-            slug={product.image}
-            alt={`${product.name} – Beispiel aus unserer Backstube`}
-            sizes="(max-width: 640px) 36vw, 300px"
-            className="size-full"
-            imgClassName="size-full object-cover"
-          />
-        ) : (
-          <Illustration kind={product.illustration} title={product.name} />
+        <span className="pr-11 font-display text-[1.05rem] leading-tight text-burgundy sm:pr-12 sm:text-[1.45rem]">{product.name}</span>
+        <span className="mt-1 text-sm font-bold text-ink sm:text-base">
+          {product.fromPrice && 'ab '}
+          {formatPrice(product.priceCents)}
+          <small className="text-[.78rem] font-semibold"> / {product.unit.split(',')[0]}</small>
+        </span>
+        {product.badge && (
+          <span className="mt-2 w-fit rounded-full bg-paper/80 px-2.5 py-1 text-[.72rem] font-bold text-burgundy">{product.badge}</span>
         )}
-      </div>
+        <span className="mt-auto block aspect-[5/4] w-full pt-3">
+          <ProductVisual product={product} />
+        </span>
+      </button>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:gap-2 sm:p-5">
-        <h3 id={`n-${product.id}`} className="text-[1.1rem] sm:text-[1.35rem]">
-          {product.name}
-        </h3>
-        <p className="text-[.88rem] leading-snug text-muted-foreground sm:text-[.95rem]">{product.description}</p>
-        <ProductInfo product={product} />
-
-        <div className="mt-auto flex flex-col items-start gap-2 pt-2 sm:flex-row sm:items-end sm:justify-between sm:gap-3 sm:pt-3">
-          <p className="font-display text-[1.35rem] leading-none text-burgundy sm:text-[1.7rem]">
-            {product.fromPrice && <span className="font-sans text-[.9rem] font-bold">ab </span>}
-            {formatPrice(product.priceCents)}
-            <span className="mt-1 block max-w-48 font-sans text-[.78rem] font-semibold leading-tight text-muted-foreground">
-              {product.unit}
-            </span>
-          </p>
-
-          {product.orderable ? (
-            <Button
-              size="sm"
-              onClick={() => {
-                add(product);
-                setAdded(true);
-                window.setTimeout(() => setAdded(false), 1400);
-              }}
-              aria-label={`${product.name} in die Box legen`}
-              className={cn(added && 'bg-burgundy-2')}
+      {product.orderable ? (
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={inBox >= MAX_QTY}
+          aria-label={`${product.name} in die Box legen${inBox ? `, ${inBox} schon drin` : ''}`}
+          className="absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-full bg-burgundy text-cream transition-transform hover:scale-110 active:scale-95 disabled:opacity-50 sm:top-4 sm:right-4"
+        >
+          <PlusIcon className="size-5" aria-hidden="true" />
+          {inBox > 0 && (
+            <span
+              key={inBox}
+              aria-hidden="true"
+              className="absolute -top-1.5 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-paper px-1 text-xs font-extrabold text-burgundy animate-pop"
             >
-              {added ? <CheckIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
-              {added ? 'In der Box' : 'In die Box'}
-            </Button>
-          ) : (
-            <Button variant="pink" size="sm" onClick={() => onInquire(product)}>
-              <MessageCircleHeartIcon aria-hidden="true" />
-              Anfragen
-            </Button>
+              {inBox}
+            </span>
           )}
-        </div>
-      </div>
-      {/* Für Screenreader: Bestätigung nach dem Hinzufügen */}
-      <span className="sr-only" aria-live="polite">
-        {added ? `${product.name} liegt in deiner Box.` : ''}
-      </span>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={onInquire}
+          aria-label={`${product.name} anfragen`}
+          className="absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-full border-2 border-burgundy bg-pink text-burgundy transition-transform hover:scale-110 sm:top-4 sm:right-4"
+        >
+          <MessageCircleHeartIcon className="size-5" aria-hidden="true" />
+        </button>
+      )}
     </article>
   );
 }
 
 function SkeletonGrid() {
   return (
-    <div className="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] sm:gap-7" aria-hidden="true">
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4" aria-hidden="true">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-40 animate-pulse rounded-lg border-2 border-burgundy/20 bg-pink-soft sm:h-[26rem]" />
+        <div key={i} className="aspect-[4/5] animate-pulse rounded-[22px] bg-pink-soft" />
       ))}
     </div>
   );
@@ -151,22 +254,56 @@ export function Shop({
   catalog,
   error,
   onInquire,
+  onOpenCart,
 }: {
   catalog: Catalog | null;
   error: string | null;
   onInquire: (p: Product) => void;
+  onOpenCart: () => void;
 }) {
+  const { add } = useCart();
+  const toast = useToast();
   const [active, setActive] = useState<string>('alle');
+  const [detail, setDetail] = useState<Product | null>(null);
   const products = catalog?.products.filter((p) => active === 'alle' || p.category === active) ?? [];
 
+  const addToBox = (p: Product, qty = 1) => {
+    add(p, qty);
+    setDetail(null);
+    toast({ text: `${qty > 1 ? `${qty} × ` : ''}${p.name} in der Box`, action: { label: 'Ansehen', run: onOpenCart } });
+  };
+  const inquire = (p: Product) => {
+    setDetail(null);
+    onInquire(p);
+  };
+
   return (
-    <section id="sortiment" aria-labelledby="shop-title" className="pt-[clamp(2.5rem,5vw,4rem)] pb-[clamp(4rem,8vw,6.5rem)]">
+    <section id="sortiment" aria-labelledby="shop-title" className="pt-[clamp(3rem,6vw,4.5rem)] pb-[clamp(4rem,8vw,6.5rem)]">
       <div className="wrap">
-        <div className="mb-10 max-w-[680px]">
-          <h2 id="shop-title" className="mb-3">Was heute aus dem Ofen kommt</h2>
-          <p className="text-muted-foreground">
-            {priceNote} Abholung oder Lieferung nach Absprache. Bestellungen bitte mindestens 3 Tage vorher.
-          </p>
+        <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="lg:max-w-lg">
+            <h2 id="shop-title" className="relative mb-2 w-fit pr-10 whitespace-nowrap text-burgundy">
+              Unser Sortiment
+              <Rays className="absolute -top-3 right-0 w-8 -rotate-12 text-[#e0607e]" />
+            </h2>
+            <p className="text-muted-foreground">{priceNote} Bestellungen bitte mindestens 3 Tage vorher.</p>
+          </div>
+          {catalog && (
+            <div role="group" aria-label="Sortiment filtern" className="-mx-5 flex shrink-0 gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:px-0">
+              {[{ id: 'alle', label: 'Alle' }, ...catalog.categories].map((c) => (
+                <Button
+                  key={c.id}
+                  size="sm"
+                  variant={active === c.id ? 'default' : 'outline'}
+                  aria-pressed={active === c.id}
+                  onClick={() => setActive(c.id)}
+                  className={cn('text-burgundy hover:translate-y-0', active === c.id && 'text-cream')}
+                >
+                  {c.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {error && (
@@ -183,29 +320,27 @@ export function Shop({
 
         {catalog && (
           <>
-            <div role="group" aria-label="Kategorie filtern" className="-mx-5 mb-8 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-              {[{ id: 'alle', label: 'Alles' }, ...catalog.categories].map((c) => (
-                <Button
-                  key={c.id}
-                  size="sm"
-                  variant={active === c.id ? 'default' : 'outline'}
-                  aria-pressed={active === c.id}
-                  onClick={() => setActive(c.id)}
-                  className={cn('text-burgundy hover:translate-y-0', active === c.id && 'text-cream')}
-                >
-                  {c.label}
-                </Button>
-              ))}
-            </div>
             <p className="sr-only" aria-live="polite">{products.length} Produkte</p>
-            <div className="grid gap-5 sm:grid-cols-[repeat(auto-fill,minmax(260px,1fr))] sm:gap-7">
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
               {products.map((p) => (
-                <ProductCard key={p.id} product={p} onInquire={onInquire} />
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onOpen={() => setDetail(p)}
+                  onAdd={() => addToBox(p)}
+                  onInquire={() => inquire(p)}
+                />
               ))}
             </div>
+            <p className="mt-6 text-center text-sm text-muted-foreground">
+              Die freigestellten Produktfotos sind Beispielmotive. Echte Bestellungen siehst du in der{' '}
+              <a href="#galerie" className="font-semibold text-burgundy underline">Galerie</a>.
+            </p>
           </>
         )}
       </div>
+
+      <ProductDetail product={detail} onClose={() => setDetail(null)} onAdd={addToBox} onInquire={inquire} />
     </section>
   );
 }

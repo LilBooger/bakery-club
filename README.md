@@ -23,7 +23,7 @@ cd frontend && npm install && npm run dev
 Nur die Oberfläche ohne Backend ansehen: `npm run build:demo && npm run preview`
 (Sortiment aus `catalog.json`, Formularversand wird simuliert).
 
-Tests: `cd backend && mvn test` · `cd frontend && npx tsc -b`
+Tests: `cd backend && mvn test` · `cd frontend && npx tsc -b && npm test`
 
 ## Produktion
 
@@ -75,3 +75,15 @@ Details zu Sicherheit, Normen und Datenschutz: [`docs/SECURITY_COMPLIANCE.md`](d
   - `ui-ux-pro-max` (nextlevelbuilder/ui-ux-pro-max-skill, MIT) – UX-Regeln, Paletten, Stack-Guidelines,
     z. B. `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "form validation" --domain ux`
   - `frontend-design` (anthropics/skills, Apache 2.0) – Leitlinien für eigenständiges, nicht-generisches Design
+
+## Zusammenführung mit dem zweiten Entwurf
+
+Aus dem Entwurf „Baked-Club-Projekt“ wurden übernommen: Sortimentskarten mit Plus-Button und Mengen-Badge,
+Detail-Dialog mit Mengenwahl, Toast „… in der Box“, Galerie mit Originalfotos und „Als Vorlage anfragen“,
+Bogenkanten, handgezeichnete Akzente, Scrollspy in der Navigation, Bildgrößen-Vorprüfung im Browser,
+die Origin-Prüfung im Backend und die Freigabe-Checkliste ([docs/FREIGABE.md](docs/FREIGABE.md)).
+Backend, Katalog (12 Produkte mit Allergenen) und Datenhaltung bleiben die dieses Repos.
+
+- `frontend/public/img/galerie/` – Originalaufnahmen echter Bestellungen
+- `frontend/public/img/shop/` – freigestellte **Beispielmotive** (KI-generiert), vor dem Start ersetzen
+- `frontend/public/licenses/` – Lizenztexte gebündelter Bibliotheken und Schriften

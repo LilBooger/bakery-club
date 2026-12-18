@@ -7,10 +7,39 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 
 const NAV = [
   { href: '#sortiment', label: 'Sortiment' },
-  { href: '#galerie', label: 'Galerie' },
   { href: '#anfrage', label: 'Wunschtorte' },
+  { href: '#galerie', label: 'Galerie' },
   { href: '#ueber-uns', label: 'Über uns' },
 ];
+
+/** Scrollspy aus dem ZIP-Entwurf: markiert den Abschnitt, der gerade im oberen Drittel steht. */
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        let current: string | null = null;
+        for (const n of NAV) {
+          const el = document.getElementById(n.href.slice(1));
+          if (el && el.getBoundingClientRect().top < window.innerHeight * 0.32) current = n.href;
+        }
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) current = NAV[NAV.length - 1].href;
+        setActive(current);
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('hashchange', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('hashchange', update);
+    };
+  }, []);
+  return active;
+}
 
 /** Zähler hüpft kurz, wenn sich die Anzahl ändert – zeigt, dass „In die Box“ geklappt hat. */
 function useBump(value: number) {
@@ -32,6 +61,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const bump = useBump(count);
+  const active = useActiveSection();
 
   return (
     <header className="on-dark sticky top-0 z-40 border-b border-cream/15 bg-burgundy text-cream">
@@ -50,7 +80,11 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           <ul className="flex gap-8">
             {NAV.map((n) => (
               <li key={n.href}>
-                <a href={n.href} className="py-2 font-semibold no-underline transition-colors hover:text-pink">
+                <a
+                  href={n.href}
+                  aria-current={active === n.href ? 'location' : undefined}
+                  className="relative py-2 font-semibold no-underline transition-colors hover:text-pink aria-[current=location]:text-pink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[3px] after:origin-left after:scale-x-0 after:rounded-full after:bg-pink after:transition-transform aria-[current=location]:after:scale-x-100"
+                >
                   {n.label}
                 </a>
               </li>
@@ -97,7 +131,8 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
                       <a
                         href={n.href}
                         onClick={() => setOpen(false)}
-                        className="block py-2.5 font-display no-underline transition-colors hover:text-pink"
+                        aria-current={active === n.href ? 'location' : undefined}
+                        className="block py-2.5 font-display no-underline transition-colors hover:text-pink aria-[current=location]:text-pink"
                       >
                         {n.label}
                       </a>

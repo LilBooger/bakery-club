@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input, NativeSelect, Textarea } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { GALLERY, type GalleryItem } from './Gallery';
+import { HeartDoodle, Spark } from './Doodles';
 import type { InquiryPayload, Occasion } from '@/lib/types';
 import { SITE, formatPrice } from '@/lib/site';
 import { useCart } from '@/lib/cart';
@@ -20,7 +22,7 @@ const OCCASIONS: { v: Occasion; l: string }[] = [
   { v: 'SONSTIGES', l: 'Sonstiges' },
 ];
 
-const WISHES = ['Motivtorte', 'Vintage-Herztorte', 'Cupcakes', 'Melt Cookies', 'Fudge Brownies', 'Gemischte Box', 'Etwas anderes'];
+export const WISHES = ['Motivtorte', 'Vintage-Herztorte', 'Cupcakes', 'Melt Cookies', 'Fudge Brownies', 'Gemischte Box', 'Etwas anderes'];
 
 function minDate(days: number) {
   const d = new Date();
@@ -35,7 +37,12 @@ interface Attachment {
 
 type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'ok'; ref: string } | { kind: 'error'; msg: string };
 
-export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: string | null; onPrefillUsed: () => void }) {
+export interface Prefill {
+  wish: string;
+  template?: GalleryItem;
+}
+
+export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | null; onPrefillUsed: () => void }) {
   const uid = useId();
   const { lines, totalCents, clear } = useCart();
   const [wish, setWish] = useState('Motivtorte');
@@ -47,12 +54,16 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
   const formRef = useRef<HTMLFormElement>(null);
   const earliest = useMemo(() => minDate(SITE.leadTimeDays), []);
 
+  // Vorlage aus der Galerie („Als Vorlage anfragen“, aus dem ZIP-Entwurf)
+  const [template, setTemplate] = useState<GalleryItem | null>(null);
+
   useEffect(() => {
-    if (prefillWish) {
-      setWish(WISHES.includes(prefillWish) ? prefillWish : 'Motivtorte');
+    if (prefill) {
+      setWish(WISHES.includes(prefill.wish) ? prefill.wish : 'Motivtorte');
+      if (prefill.template) setTemplate(prefill.template);
       onPrefillUsed();
     }
-  }, [prefillWish, onPrefillUsed]);
+  }, [prefill, onPrefillUsed]);
 
   // Object-URLs der Vorschauen wieder freigeben
   useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.url)), [files]);
@@ -95,7 +106,7 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
       desiredDate: get('desiredDate'),
       fulfilment: get('fulfilment') === 'LIEFERUNG' ? 'LIEFERUNG' : 'ABHOLUNG',
       budget: get('budget'),
-      message: get('message'),
+      message: template ? `[Vorlage aus der Galerie: ${template.title}]\n${get('message')}` : get('message'),
       name: get('name'),
       email: get('email'),
       phone: get('phone'),
@@ -108,7 +119,7 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
     if (!payload.name) errs.name = 'Bitte gib deinen Namen an.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) errs.email = 'Bitte gib eine gültige E-Mail-Adresse an.';
     if (!payload.desiredDate || payload.desiredDate < earliest) errs.desiredDate = `Frühestens ab ${new Date(earliest).toLocaleDateString('de-DE')}.`;
-    if (payload.message.length < 10) errs.message = 'Beschreib uns kurz deinen Wunsch (mind. 10 Zeichen).';
+    if (get('message').length < 10) errs.message = 'Beschreib uns kurz deinen Wunsch (mind. 10 Zeichen).';
     if (!payload.privacyConsent) errs.privacyConsent = 'Bitte bestätige die Datenschutzhinweise.';
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -123,6 +134,7 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
       setStatus({ kind: 'ok', ref: res.reference });
       formRef.current?.reset();
       setFiles([]);
+      setTemplate(null);
       clear();
     } catch (err) {
       setStatus({ kind: 'error', msg: err instanceof Error ? err.message : 'Unbekannter Fehler.' });
@@ -186,6 +198,23 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
               </li>
             ))}
           </ol>
+
+          {/* Polaroid aus dem ZIP-Entwurf: zeigt die gewählte Vorlage, sonst ein Beispiel */}
+          <figure className="relative mx-auto mt-10 hidden w-[min(340px,90%)] -rotate-3 border-[10px] border-b-[38px] border-cream bg-cream shadow-[0_12px_26px_#4e0a201c] lg:block">
+            <img
+              src={`./img/galerie/${(template ?? GALLERY[0]).file}.webp`}
+              alt=""
+              width={936}
+              height={1231}
+              loading="lazy"
+              className={cn('aspect-[1.13] w-full object-cover', (template ?? GALLERY[0]).img)}
+            />
+            <figcaption className="absolute inset-x-0 -bottom-8 text-center font-display text-burgundy">
+              {template ? `Deine Vorlage: ${template.title}` : (template ?? GALLERY[0]).title}
+            </figcaption>
+            <Spark className="absolute -top-6 -right-6 w-10 text-paper" />
+            <HeartDoodle className="absolute -bottom-12 -left-8 w-12 -rotate-12 text-burgundy" />
+          </figure>
         </div>
 
         <form
@@ -212,6 +241,24 @@ export function InquiryForm({ prefillWish, onPrefillUsed }: { prefillWish: strin
                 Zwischensumme <strong className="tabular-nums">{formatPrice(totalCents)}</strong>
               </p>
             </fieldset>
+          )}
+
+          {template && (
+            <div className="flex items-center gap-3 rounded-lg border-2 border-burgundy bg-pink-soft p-2 pr-3">
+              <img src={`./img/galerie/${template.file}.webp`} alt="" className={cn('size-14 rounded-md object-cover', template.img)} />
+              <p className="flex-1 text-sm">
+                <strong className="block text-burgundy">Vorlage: {template.title}</strong>
+                Wird deiner Anfrage mitgeschickt.
+              </p>
+              <button
+                type="button"
+                onClick={() => setTemplate(null)}
+                aria-label={`Vorlage ${template.title} entfernen`}
+                className="grid size-11 place-items-center rounded-full text-burgundy hover:bg-pink"
+              >
+                <XIcon className="size-5" aria-hidden="true" />
+              </button>
+            </div>
           )}
 
           <fieldset className="grid gap-4">

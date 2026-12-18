@@ -1,5 +1,3 @@
-import type { Product } from '@/lib/types';
-import { formatPrice } from '@/lib/site';
 import { Button } from '@/components/ui/button';
 import { Picture } from './Picture';
 
@@ -21,16 +19,16 @@ function MarqueeRow({ reverse, outline }: { reverse?: boolean; outline?: boolean
  * Hero: laufende Wortmarke + Sticker-Look in den baked-club-Farben.
  * Die einzige Dauer-Animation der Seite (frontend-design: „Boldness an einer Stelle“).
  */
-export function Hero({ highlights }: { highlights: Product[] }) {
+export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="on-dark relative overflow-hidden bg-burgundy pt-[clamp(2.5rem,6vw,5rem)] text-cream">
+    <section id="top" aria-labelledby="hero-title" className="on-dark scallop-bottom relative overflow-hidden bg-burgundy pt-[clamp(2.5rem,6vw,5rem)] text-cream">
       <div aria-hidden="true" className="pointer-events-none absolute -inset-x-[20%] -top-[10%] -rotate-[7deg] opacity-[.13]">
         <MarqueeRow />
         <MarqueeRow reverse outline />
         <MarqueeRow />
       </div>
 
-      <div className="wrap relative grid items-center gap-12 pb-[4.5rem] lg:grid-cols-[1.15fr_.85fr]">
+      <div className="wrap relative grid items-center gap-12 pb-[clamp(4rem,7vw,5.5rem)] lg:grid-cols-[1.15fr_.85fr]">
         <div>
           <p className="mb-4 inline-block -rotate-2 rounded-full bg-pink px-4 py-2 text-sm font-bold text-burgundy">
             Ehemals Sisters &amp; Dough
@@ -73,30 +71,6 @@ export function Hero({ highlights }: { highlights: Product[] }) {
             Bestellung ♥
           </div>
         </div>
-      </div>
-
-      {/* Preise auf den ersten Blick */}
-      <div className="wave-top relative bg-pink pt-6 pb-5 text-burgundy">
-        <ul
-          aria-label="Beliebte Produkte und Preise"
-          className="wrap flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible lg:grid-cols-4"
-        >
-          {highlights.map((p) => (
-            <li key={p.id} className="flex-[0_0_62%] snap-start">
-              <a
-                href={`#p-${p.id}`}
-                className="flex flex-col border-l-[3px] border-burgundy py-1 pl-3.5 no-underline transition-colors hover:bg-pink-soft/60"
-              >
-                <span className="font-bold">{p.name}</span>
-                <span className="font-display text-[1.6rem] leading-tight">
-                  {p.fromPrice && 'ab '}
-                  {formatPrice(p.priceCents)}
-                  <small className="font-sans text-[.8rem] font-semibold opacity-80"> / {p.unit.split(',')[0]}</small>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

@@ -11,7 +11,7 @@
       "id": "melt-classic", "category": "cookies", "name": "Melt Cookie Classic",
       "description": "Braune Butter, dicker Zartbitter-Kern, eine Prise Meersalz. Warm ein Traum.",
       "priceCents": 350, "unit": "Stück", "fromPrice": false, "orderable": true, "badge": "Bestseller",
-      "illustration": "cookie",
+      "illustration": "cookie", "photo": "shop/shop-0.webp",
       "allergens": ["gluten", "eggs", "milk", "soy"],
       "ingredients": "**Weizenmehl**, **Butter**, brauner Zucker, Zartbitterschokolade (Kakaomasse, Zucker, Kakaobutter, Emulgator **Sojalecithin**), **Ei**, Zucker, Backtriebmittel Natron, Meersalz, Vanilleextrakt."
     },
@@ -43,7 +43,7 @@
       "id": "fudge-classic", "category": "brownies", "name": "Fudge Brownie Classic",
       "description": "Kompakt, feucht, mit knackiger Kruste. 70 % Kakao.",
       "priceCents": 320, "unit": "Stück", "fromPrice": false, "orderable": true, "badge": "Bestseller",
-      "illustration": "brownie",
+      "illustration": "brownie", "photo": "shop/shop-1.webp",
       "allergens": ["gluten", "eggs", "milk", "soy"],
       "ingredients": "Zartbitterschokolade 35 % (Kakaomasse, Zucker, Kakaobutter, Emulgator **Sojalecithin**), **Butter**, Zucker, **Ei**, **Weizenmehl**, Kakaopulver, Salz."
     },
@@ -75,7 +75,7 @@
       "id": "cupcakes-perlen", "category": "cupcakes", "name": "Vanille-Cupcakes mit Zuckerperlen",
       "description": "Fluffiger Rührteig, Vanille-Buttercreme, essbare Perlen.",
       "priceCents": 1800, "unit": "6er-Box", "fromPrice": false, "orderable": true,
-      "illustration": "cupcake", "image": "cupcakes-perlen",
+      "illustration": "cupcake", "photo": "shop/shop-2.webp", "image": "cupcakes-perlen",
       "allergens": ["gluten", "eggs", "milk"],
       "ingredients": "**Weizenmehl**, **Butter**, Puderzucker, Zucker, **Ei**, **Milch**, Zuckerperlen (Zucker, Reisstärke, Überzugsmittel Carnaubawachs), Vanilleextrakt, Backpulver, Salz."
     },
@@ -83,7 +83,7 @@
       "id": "karottenkuchen", "category": "kuchen", "name": "Karottenkuchen",
       "description": "Saftig, mit Walnüssen und Frischkäse-Frosting. Reicht für ca. 12 Stücke.",
       "priceCents": 3400, "unit": "ganzer Kuchen (Ø 24 cm)", "fromPrice": false, "orderable": true,
-      "illustration": "cake", "image": "karottenkuchen",
+      "illustration": "cake", "photo": "shop/shop-3.webp", "image": "karottenkuchen",
       "allergens": ["gluten", "eggs", "milk", "nuts"],
       "ingredients": "Karotten 25 %, **Weizenmehl**, Zucker, Rapsöl, **Frischkäse**, **Walnüsse**, **Butter**, **Ei**, Puderzucker, Marzipan (**Mandeln**, Zucker), Zimt, Backpulver, Salz, Lebensmittelfarbe (Paprikaextrakt, Spirulina)."
     },

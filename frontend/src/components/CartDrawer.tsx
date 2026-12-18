@@ -1,5 +1,8 @@
 import { MinusIcon, PlusIcon, ShoppingBagIcon, Trash2Icon } from 'lucide-react';
 import { useCart } from '@/lib/cart';
+import type { Catalog } from '@/lib/types';
+import { cn } from '@/lib/utils';
+import { ProductVisual, TINT } from './Shop';
 import { formatPrice, priceNote } from '@/lib/site';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,7 +14,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 
-export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CartDrawer({ open, onClose, catalog }: { open: boolean; onClose: () => void; catalog: Catalog | null }) {
   const { lines, count, totalCents, setQty } = useCart();
 
   return (
@@ -37,8 +40,13 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
         ) : (
           <>
             <ul className="flex-1 divide-y divide-border overflow-y-auto px-6 text-ink">
-              {lines.map((l) => (
-                <li key={l.productId} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 py-4">
+              {lines.map((l) => {
+                const product = catalog?.products.find((p) => p.id === l.productId);
+                return (
+                <li key={l.productId} className="grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-2 py-4">
+                  <div aria-hidden="true" className={cn('row-span-2 size-16 overflow-hidden rounded-[14px] p-1.5', product ? TINT[product.category] : 'bg-pink-soft')}>
+                    {product && <ProductVisual product={product} />}
+                  </div>
                   <div className="min-w-0">
                     <p className="font-bold leading-snug">{l.name}</p>
                     <p className="text-sm text-muted-foreground">
@@ -47,7 +55,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   </div>
                   <p className="text-right font-bold tabular-nums">{formatPrice(l.quantity * l.priceCents)}</p>
 
-                  <div className="col-span-2 flex items-center justify-between">
+                  <div className="col-span-2 col-start-2 flex items-center justify-between">
                     <div role="group" aria-label={`Menge ${l.name}`} className="inline-flex items-center rounded-full border-2 border-burgundy text-burgundy">
                       <button
                         type="button"
@@ -79,7 +87,8 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     </Button>
                   </div>
                 </li>
-              ))}
+                );
+              })}
             </ul>
 
             <SheetFooter className="border-t-2 border-dashed border-burgundy/40 text-ink">
