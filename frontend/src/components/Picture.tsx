@@ -23,7 +23,7 @@ export function Picture({
         sizes={sizes}
         alt={alt}
         width={832}
-        height={1180}
+        height={1040}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
       />

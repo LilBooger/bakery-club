@@ -35,7 +35,7 @@ export function Hero({ highlights }: { highlights: Product[] }) {
         </div>
 
         <div className="hero-visual">
-          <Picture slug="cupcakes-perlen" alt="Sechs Vanille-Cupcakes mit Perlen-Deko in einer Kraftpapier-Box" eager className="hero-photo" />
+          <Picture slug="cupcakes-perlen" alt="Vanille-Cupcake mit Buttercreme-Swirl und Zuckerperlen" eager className="hero-photo" />
           <div className="sticker" aria-hidden="true">Frisch<br />auf<br />Bestellung ♥</div>
         </div>
       </div>
