@@ -69,13 +69,15 @@ public final class ImageSanitizer {
             throw new UploadRejectedException("Die Datei ist zu groß (max. " + (maxBytes / (1024 * 1024)) + " MB).");
         }
         Format detected = sniff(data);
-        if (detected == null) {
-            throw new UploadRejectedException("Nur JPG-, PNG- oder WebP-Bilder sind erlaubt.");
+        // Nur JPEG und PNG annehmen. WebP wird zwar erkannt, aber bewusst abgelehnt:
+        // weniger Decoder = kleinere Angriffsfläche (vgl. CVE-2023-4863 in libwebp).
+        if (detected == null || detected == Format.WEBP) {
+            throw new UploadRejectedException("Nur JPG- oder PNG-Bilder sind erlaubt.");
         }
 
         BufferedImage image = decodeSafely(data, detected);
         boolean hasAlpha = image.getColorModel().hasAlpha();
-        Format target = (detected == Format.PNG || detected == Format.WEBP) && hasAlpha ? Format.PNG : Format.JPEG;
+        Format target = detected == Format.PNG && hasAlpha ? Format.PNG : Format.JPEG;
         byte[] out = encode(toSafeRgb(image, target), target);
         return new Result(out, target, detected, image.getWidth(), image.getHeight(), sha256(data));
     }

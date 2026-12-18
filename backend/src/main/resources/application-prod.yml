@@ -35,3 +35,8 @@ bakedclub:
     enabled: true
     to: ${NOTIFY_TO}
     from: ${NOTIFY_FROM}
+  payment:
+    provider: stripe
+    stripe-secret-key: ${STRIPE_SECRET_KEY}         # sk_test_… zum Testen, sk_live_… im Echtbetrieb
+    stripe-webhook-secret: ${STRIPE_WEBHOOK_SECRET} # whsec_… aus dem Stripe-Dashboard (Webhook-Endpunkt)
+    return-origin: ${PUBLIC_ORIGIN}

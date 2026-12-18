@@ -17,9 +17,11 @@ import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { MobileCartBar } from './components/MobileCartBar';
 import { LegalPage } from './pages/Legal';
+import { CheckoutPage } from './pages/Checkout';
+import { OrderThanksPage } from './pages/OrderThanks';
 
 export default function App() {
-  const { page, anchor } = useRoute();
+  const { page, anchor, params } = useRoute();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -77,13 +79,17 @@ export default function App() {
             <Gallery onUseAsTemplate={useTemplate} />
             <About />
           </>
+        ) : page === 'kasse' ? (
+          <CheckoutPage catalog={catalog} cancelled={params.get('abgebrochen') === '1'} />
+        ) : page === 'danke' ? (
+          <OrderThanksPage reference={params.get('ref')} demo={params.get('demo') === '1'} />
         ) : (
           <LegalPage page={page} catalog={catalog} />
         )}
       </main>
       <Footer />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} catalog={catalog} />
-      {!cartOpen && <MobileCartBar onOpenCart={openCart} />}
+      {!cartOpen && page === 'home' && <MobileCartBar onOpenCart={openCart} />}
     </>
   );
 }

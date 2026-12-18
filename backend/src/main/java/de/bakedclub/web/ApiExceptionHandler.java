@@ -1,6 +1,8 @@
 package de.bakedclub.web;
 
 import de.bakedclub.inquiry.InquiryRejectedException;
+import de.bakedclub.order.OrderRejectedException;
+import de.bakedclub.payment.PaymentUnavailableException;
 import de.bakedclub.upload.UploadRejectedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -57,6 +59,18 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InquiryRejectedException.class)
     ProblemDetail inquiryRejected(InquiryRejectedException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+    }
+
+    @ExceptionHandler(OrderRejectedException.class)
+    ProblemDetail orderRejected(OrderRejectedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage());
+    }
+
+    @ExceptionHandler(PaymentUnavailableException.class)
+    ProblemDetail paymentUnavailable(PaymentUnavailableException e) {
+        log.error("Zahlung nicht verfügbar: {}", e.getMessage(), e.getCause());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "Die Bezahlung ist gerade nicht erreichbar. Bitte versuche es in ein paar Minuten erneut.");
     }
 
     @ExceptionHandler(Exception.class)

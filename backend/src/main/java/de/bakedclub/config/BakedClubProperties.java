@@ -15,8 +15,35 @@ public record BakedClubProperties(
         @DefaultValue Notification notification,
         @DefaultValue("90") int retentionDays,
         @DefaultValue("3") int leadTimeDays,
-        @DefaultValue("http://localhost:5173") List<String> allowedOrigins
+        @DefaultValue("http://localhost:5173") List<String> allowedOrigins,
+        @DefaultValue Checkout checkout,
+        @DefaultValue Payment payment
 ) {
+    /** Kasse für das feste Sortiment (Box → Bezahlen). */
+    public record Checkout(
+            /* Pauschale Liefergebühr in Cent – vor dem Start mit der Bäckerei abstimmen. */
+            @DefaultValue("500") int deliveryFeeCents,
+            /* Liefergebiet als PLZ-Präfixe, z. B. 414 = Neuss. Leer = keine Lieferung. */
+            @DefaultValue("414") List<String> deliveryZipPrefixes,
+            /* Unbezahlte Bestellungen verfallen nach dieser Zeit. */
+            @DefaultValue("60") int pendingMinutes,
+            /* Nicht abgeschlossene (unbezahlte/abgebrochene) Bestellungen werden danach gelöscht. */
+            @DefaultValue("30") int unpaidRetentionDays
+    ) {}
+
+    /**
+     * Zahlungsanbieter. provider = demo (nur Entwicklung, keine echte Zahlung) oder stripe.
+     * Geheimnisse ausschließlich über Umgebungsvariablen setzen, nie ins Repo.
+     */
+    public record Payment(
+            @DefaultValue("demo") String provider,
+            @DefaultValue("") String stripeSecretKey,
+            @DefaultValue("") String stripeWebhookSecret,
+            @DefaultValue("https://api.stripe.com") String stripeApiBase,
+            /* Basis-URL des Shops für die Rückleitung nach der Zahlung (ohne / am Ende). */
+            @DefaultValue("http://localhost:5173") String returnOrigin
+    ) {}
+
     public record Uploads(
             @DefaultValue("./data/uploads") Path dir,
             @DefaultValue("3") int maxFiles,

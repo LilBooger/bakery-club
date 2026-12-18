@@ -52,6 +52,12 @@ bakedclub:
     enabled: false                # lokal ohne ClamAV; in prod zwingend an
   notification:
     enabled: false
+  checkout:
+    delivery-fee-cents: 500        # Platzhalter – mit der Bäckerei abstimmen
+    delivery-zip-prefixes: ["414"] # Neuss
+  payment:
+    provider: demo                 # lokal ohne echte Zahlung
+    return-origin: http://localhost:5173
 
 logging:
   level:

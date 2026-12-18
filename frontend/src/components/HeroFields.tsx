@@ -56,6 +56,34 @@ export function ServingsField() {
   );
 }
 
+/**
+ * Budget nur als ganze Euro-Zahl. NumberField lässt beim Tippen ausschließlich Ziffern zu
+ * (keine Buchstaben, keine Sonderzeichen) und übermittelt den reinen Zahlenwert.
+ */
+export function BudgetField({ error }: { error?: string }) {
+  return (
+    <NumberField
+      name="budget"
+      minValue={0}
+      maxValue={99_999}
+      step={10}
+      formatOptions={{ style: 'currency', currency: 'EUR', maximumFractionDigits: 0, minimumFractionDigits: 0 }}
+      isInvalid={!!error}
+      validationBehavior="aria"
+      fullWidth
+      data-field="budget"
+    >
+      <Label>Budget (optional)</Label>
+      <NumberField.Group>
+        <NumberField.DecrementButton aria-label="10 € weniger" />
+        <NumberField.Input placeholder="z. B. 80 €" />
+        <NumberField.IncrementButton aria-label="10 € mehr" />
+      </NumberField.Group>
+      <FieldError>{error}</FieldError>
+    </NumberField>
+  );
+}
+
 export function DesiredDateField({ min, error }: { min: string; error?: string }) {
   const minValue = useMemo(() => parseDate(min), [min]);
   return (
@@ -102,14 +130,28 @@ export function DesiredDateField({ min, error }: { min: string; error?: string }
   );
 }
 
-export function FulfilmentRadio() {
+export function FulfilmentRadio({
+  value,
+  onChange,
+  deliveryHint,
+}: {
+  value?: 'ABHOLUNG' | 'LIEFERUNG';
+  onChange?: (v: 'ABHOLUNG' | 'LIEFERUNG') => void;
+  deliveryHint?: string;
+} = {}) {
   return (
-    <RadioGroup name="fulfilment" defaultValue="ABHOLUNG" orientation="horizontal" validationBehavior="aria">
+    <RadioGroup
+      name="fulfilment"
+      {...(value ? { value } : { defaultValue: 'ABHOLUNG' })}
+      onChange={(v) => onChange?.(v as 'ABHOLUNG' | 'LIEFERUNG')}
+      orientation="horizontal"
+      validationBehavior="aria"
+    >
       <Label>Abholung oder Lieferung</Label>
-      <div className="flex min-h-12 items-center gap-6">
+      <div className="flex min-h-12 flex-wrap items-center gap-x-6 gap-y-2">
         {[
           ['ABHOLUNG', 'Abholung'],
-          ['LIEFERUNG', 'Lieferung'],
+          ['LIEFERUNG', deliveryHint ? `Lieferung (${deliveryHint})` : 'Lieferung'],
         ].map(([v, l]) => (
           <Radio key={v} value={v}>
             <Radio.Content>
@@ -125,9 +167,9 @@ export function FulfilmentRadio() {
   );
 }
 
-export function ConsentCheckbox({ error, children }: { error?: string; children: ReactNode }) {
+export function ConsentCheckbox({ error, children, name = 'privacyConsent' }: { error?: string; children: ReactNode; name?: string }) {
   return (
-    <Checkbox name="privacyConsent" value="on" isRequired isInvalid={!!error} validationBehavior="aria" data-field="privacyConsent">
+    <Checkbox name={name} value="on" isRequired isInvalid={!!error} validationBehavior="aria" data-field={name}>
       <Checkbox.Content>
         <Checkbox.Control>
           <Checkbox.Indicator />

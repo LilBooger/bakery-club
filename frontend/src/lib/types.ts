@@ -51,6 +51,7 @@ export type Occasion =
   | 'JUBILAEUM' | 'EINFACH_SO' | 'SONSTIGES';
 
 export type InquiryType = 'SORTIMENT_BESTELLUNG' | 'INDIVIDUELLE_ANFRAGE';
+export type Fulfilment = 'ABHOLUNG' | 'LIEFERUNG';
 
 export interface InquiryPayload {
   type: InquiryType;
@@ -58,7 +59,7 @@ export interface InquiryPayload {
   productWish: string;
   servings: number | null;
   desiredDate: string;
-  fulfilment: 'ABHOLUNG' | 'LIEFERUNG';
+  fulfilment: Fulfilment;
   budget: string;
   message: string;
   name: string;
@@ -67,5 +68,20 @@ export interface InquiryPayload {
   cart: { productId: string; quantity: number }[];
   privacyConsent: boolean;
   /** Honeypot – muss leer bleiben */
+  website: string;
+}
+
+export interface OrderPayload {
+  items: { productId: string; quantity: number }[];
+  fulfilment: Fulfilment;
+  desiredDate: string;
+  name: string;
+  email: string;
+  phone: string;
+  street: string;
+  zip: string;
+  city: string;
+  note: string;
+  acceptTerms: boolean;
   website: string;
 }

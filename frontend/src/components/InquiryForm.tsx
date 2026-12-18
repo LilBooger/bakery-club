@@ -4,13 +4,13 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { I18nProvider } from '@heroui/react';
-import { ConsentCheckbox, DesiredDateField, FulfilmentRadio, OccasionSelect, ServingsField } from './HeroFields';
+import { BudgetField, ConsentCheckbox, DesiredDateField, FulfilmentRadio, OccasionSelect, ServingsField } from './HeroFields';
 import { Label } from '@/components/ui/label';
 import { GALLERY, type GalleryItem } from './Gallery';
 import { HeartDoodle, Spark } from './Doodles';
 import type { InquiryPayload, Occasion } from '@/lib/types';
-import { SITE, formatPrice } from '@/lib/site';
-import { useCart } from '@/lib/cart';
+import { SITE } from '@/lib/site';
+import { LIMITS, PHONE_ALLOWED, charCount, checkBudget, checkEmail, checkMessage, checkName, checkPhone, normalizeText } from '@/lib/validation';
 import { ACCEPTED_MIME, checkUpload } from '@/lib/uploads';
 import { sendInquiry, DEMO } from '@/lib/api';
 
@@ -46,7 +46,7 @@ export interface Prefill {
 
 export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | null; onPrefillUsed: () => void }) {
   const uid = useId();
-  const { lines, totalCents, clear } = useCart();
+  const [msgLen, setMsgLen] = useState(0);
   const [wish, setWish] = useState('Motivtorte');
   const [files, setFiles] = useState<Attachment[]>([]);
   const [fileErrors, setFileErrors] = useState<string[]>([]);
@@ -100,28 +100,35 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
     const fd = new FormData(e.currentTarget);
     const get = (k: string) => String(fd.get(k) ?? '').trim();
 
+    // Das Formular ist nur noch für individuelle Wünsche – Sortiment läuft über die Kasse.
+    const message = normalizeText(String(fd.get('message') ?? ''));
     const payload: InquiryPayload = {
-      type: lines.length ? 'SORTIMENT_BESTELLUNG' : 'INDIVIDUELLE_ANFRAGE',
+      type: 'INDIVIDUELLE_ANFRAGE',
       occasion: get('occasion') as Occasion,
       productWish: wish,
       servings: get('servings') ? Number(get('servings')) : null,
       desiredDate: get('desiredDate'),
       fulfilment: get('fulfilment') === 'LIEFERUNG' ? 'LIEFERUNG' : 'ABHOLUNG',
       budget: get('budget'),
-      message: template ? `[Vorlage aus der Galerie: ${template.title}]\n${get('message')}` : get('message'),
-      name: get('name'),
+      message: template ? `[Vorlage aus der Galerie: ${template.title}]\n${message}` : message,
+      name: normalizeText(get('name')),
       email: get('email'),
       phone: get('phone'),
-      cart: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+      cart: [],
       privacyConsent: fd.get('privacyConsent') === 'on',
       website: get('website'),
     };
 
     const errs: Record<string, string> = {};
-    if (!payload.name) errs.name = 'Bitte gib deinen Namen an.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)) errs.email = 'Bitte gib eine gültige E-Mail-Adresse an.';
+    const add = (k: string, msg: string | null) => {
+      if (msg) errs[k] = msg;
+    };
     if (!payload.desiredDate || payload.desiredDate < earliest) errs.desiredDate = `Frühestens ab ${new Date(earliest).toLocaleDateString('de-DE')}.`;
-    if (get('message').length < 10) errs.message = 'Beschreib uns kurz deinen Wunsch (mind. 10 Zeichen).';
+    add('budget', checkBudget(payload.budget));
+    add('message', checkMessage(message));
+    add('name', checkName(payload.name));
+    add('email', checkEmail(payload.email));
+    add('phone', checkPhone(payload.phone));
     if (!payload.privacyConsent) errs.privacyConsent = 'Bitte bestätige die Datenschutzhinweise.';
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -141,7 +148,7 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
       formRef.current?.reset();
       setFiles([]);
       setTemplate(null);
-      clear();
+      setMsgLen(0);
     } catch (err) {
       setStatus({ kind: 'error', msg: err instanceof Error ? err.message : 'Unbekannter Fehler.' });
     }
@@ -186,8 +193,10 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
         <div className="lg:sticky lg:top-[100px]">
           <h2 id="inq-title" className="mb-4">Erzähl uns, was du feierst.</h2>
           <p>
-            Geburtstagstorte, Hochzeits-Cupcakes oder einfach eine Box Cookies für zwischendurch –
-            schreib uns deinen Wunsch und häng gern Referenzbilder an. Du bekommst ein unverbindliches Angebot.
+            Motivtorte zum Geburtstag, Cupcakes für die Hochzeit oder eine große Box fürs Büro – schreib uns
+            deinen Wunsch und häng gern Referenzbilder an. Du bekommst ein unverbindliches Angebot.
+            Cookies und Brownies aus dem <a href="#sortiment" className="font-semibold underline">Sortiment</a> bestellst
+            du direkt über die Box.
           </p>
           {/* Echte Abfolge → nummerierte Schritte sind hier berechtigt */}
           <ol className="mt-8 grid gap-4">
@@ -233,22 +242,6 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
         >
           <p id={`${uid}-req`} className="text-sm text-muted-foreground">Pflichtfelder sind mit * markiert.</p>
 
-          {lines.length > 0 && (
-            <fieldset className="rounded-lg bg-pink-soft px-5 py-4">
-              <legend className="sr-only">Deine Box</legend>
-              <p className="mb-2 font-display text-lg text-burgundy" aria-hidden="true">Deine Box</p>
-              <ul className="grid gap-1">
-                {lines.map((l) => (
-                  <li key={l.productId} className="flex justify-between gap-4">
-                    {l.quantity} × {l.name} <span className="tabular-nums">{formatPrice(l.quantity * l.priceCents)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-2 flex justify-between border-t-2 border-dashed border-burgundy pt-2">
-                Zwischensumme <strong className="tabular-nums">{formatPrice(totalCents)}</strong>
-              </p>
-            </fieldset>
-          )}
 
           {template && (
             <div className="flex items-center gap-3 rounded-lg border-2 border-burgundy bg-pink-soft p-2 pr-3">
@@ -300,19 +293,20 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
               <DesiredDateField min={earliest} error={errors.desiredDate} />
               <FulfilmentRadio />
             </div>
-            <div className={fieldCls}>
-              <Label htmlFor={f('budget')}>Budget (optional)</Label>
-              <Input id={f('budget')} name="budget" maxLength={40} placeholder="z. B. 60–80 €" />
-            </div>
+            <BudgetField error={errors.budget} />
             <div className={fieldCls}>
               <Label htmlFor={f('message')}>Deine Idee *</Label>
               <Textarea
-                id={f('message')} name="message" rows={5} maxLength={3000} required
-                aria-describedby={errors.message ? `${f('message')}-err` : `${f('message')}-hint`}
+                id={f('message')} name="message" rows={5} maxLength={LIMITS.message} required
+                onChange={(e) => setMsgLen(charCount(e.target.value))}
+                aria-describedby={`${errors.message ? `${f('message')}-err ` : ''}${f('message')}-hint`}
                 aria-invalid={errors.message ? true : undefined}
               />
-              <p id={`${f('message')}-hint`} className="text-sm text-muted-foreground">
-                Farben, Motiv, Geschmack, Schriftzug und eventuelle Allergien.
+              <p id={`${f('message')}-hint`} className="flex justify-between gap-3 text-sm text-muted-foreground">
+                <span>Farben, Motiv, Geschmack, Schriftzug und eventuelle Allergien.</span>
+                <span className={msgLen > LIMITS.message * 0.9 ? 'font-bold text-burgundy' : undefined} aria-live="polite">
+                  {msgLen}/{LIMITS.message}
+                </span>
               </p>
               <Err name="message" />
             </div>
@@ -321,7 +315,7 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
           <fieldset className="grid gap-3">
             <legend className={legendCls}>Referenzbilder (optional)</legend>
             <p className="text-sm text-muted-foreground" id={f('files-hint')}>
-              Bis zu {SITE.maxUploadFiles} Bilder als JPG, PNG oder WebP, je max. {SITE.maxUploadMb} MB.
+              Bis zu {SITE.maxUploadFiles} Bilder als JPG oder PNG, je max. {SITE.maxUploadMb} MB.
               Wir entfernen Metadaten (z. B. Standort) automatisch. Bitte lade nur Bilder hoch, an denen du die Rechte hast,
               und keine Fotos, auf denen Personen erkennbar sind.
             </p>
@@ -372,18 +366,27 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
             <div className="grid gap-4 sm:grid-cols-2">
               <div className={fieldCls}>
                 <Label htmlFor={f('name')}>Name *</Label>
-                <Input id={f('name')} name="name" autoComplete="name" maxLength={100} required {...errProps('name')} />
+                <Input id={f('name')} name="name" autoComplete="name" maxLength={LIMITS.name} required {...errProps('name')} />
                 <Err name="name" />
               </div>
               <div className={fieldCls}>
                 <Label htmlFor={f('email')}>E-Mail *</Label>
-                <Input id={f('email')} name="email" type="email" autoComplete="email" maxLength={254} required {...errProps('email')} />
+                <Input id={f('email')} name="email" type="email" inputMode="email" autoComplete="email" spellCheck={false} maxLength={LIMITS.email} required {...errProps('email')} />
                 <Err name="email" />
               </div>
             </div>
             <div className={fieldCls}>
               <Label htmlFor={f('phone')}>Telefon (optional, für Rückfragen)</Label>
-              <Input id={f('phone')} name="phone" type="tel" autoComplete="tel" maxLength={30} />
+              <Input
+                id={f('phone')} name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={LIMITS.phone}
+                onChange={(e) => {
+                  // Nur Ziffern, Leerzeichen und + ( ) / - zulassen
+                  const clean = e.target.value.replace(PHONE_ALLOWED, '');
+                  if (clean !== e.target.value) e.target.value = clean;
+                }}
+                {...errProps('phone')}
+              />
+              <Err name="phone" />
             </div>
             {/* Honeypot gegen Spam-Bots – für Menschen unsichtbar */}
             <div className="absolute -left-[10000px] size-px overflow-hidden" aria-hidden="true">

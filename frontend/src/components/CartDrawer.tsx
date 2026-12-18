@@ -3,7 +3,7 @@ import { useCart } from '@/lib/cart';
 import type { Catalog } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ProductVisual, TINT } from './Shop';
-import { formatPrice, priceNote } from '@/lib/site';
+import { SITE, formatPrice, priceNote } from '@/lib/site';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -23,7 +23,7 @@ export function CartDrawer({ open, onClose, catalog }: { open: boolean; onClose:
         <SheetHeader>
           <SheetTitle>Deine Box</SheetTitle>
           <SheetDescription>
-            {count === 0 ? 'Noch nichts drin.' : `${count} Artikel – unverbindlich, du fragst nur an.`}
+            {count === 0 ? 'Noch nichts drin.' : `${count} Artikel`}
           </SheetDescription>
         </SheetHeader>
 
@@ -95,9 +95,9 @@ export function CartDrawer({ open, onClose, catalog }: { open: boolean; onClose:
               <p className="flex items-baseline justify-between text-lg">
                 Summe <strong className="font-display text-2xl font-normal text-burgundy">{formatPrice(totalCents)}</strong>
               </p>
-              <p className="text-sm text-muted-foreground">{priceNote} Ggf. zzgl. Liefergebühr – die nennen wir dir im Angebot.</p>
+              <p className="text-sm text-muted-foreground">{priceNote} Bei Lieferung zzgl. {formatPrice(SITE.deliveryFeeCents)}.</p>
               <Button asChild size="lg" className="w-full">
-                <a href="#anfrage" onClick={onClose}>Weiter: Termin &amp; Kontakt</a>
+                <a href="#/kasse" onClick={onClose}>Zur Kasse</a>
               </Button>
             </SheetFooter>
           </>

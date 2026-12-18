@@ -2,6 +2,7 @@ package de.bakedclub.notify;
 
 import de.bakedclub.config.BakedClubProperties;
 import de.bakedclub.inquiry.Inquiry;
+import de.bakedclub.order.ShopOrder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -72,6 +73,48 @@ public class NotificationService {
         } catch (MailException e) {
             // Anfrage ist gespeichert – Mailfehler dürfen den Kunden nicht blockieren
             log.error("Benachrichtigung für {} fehlgeschlagen", i.getReference(), e);
+        }
+    }
+
+    /** Bezahlte Bestellung aus dem Sortiment – erst nach bestätigtem Zahlungseingang (Webhook). */
+    public void newOrder(ShopOrder o) {
+        var cfg = props.notification();
+        JavaMailSender sender = mailSender.getIfAvailable();
+        if (!cfg.enabled() || sender == null || cfg.to().isBlank()) {
+            return;
+        }
+        NumberFormat eur = NumberFormat.getCurrencyInstance(Locale.GERMANY);
+        StringBuilder body = new StringBuilder()
+                .append("Bezahlte Bestellung ").append(o.getReference()).append("\n\n")
+                .append("Termin: ").append(DATE.format(o.getDesiredDate())).append(" (").append(o.getFulfilment()).append(")\n");
+        if (o.getStreet() != null) {
+            body.append("Lieferadresse: ").append(o.getStreet()).append(", ").append(o.getZip()).append(' ').append(o.getCity()).append('\n');
+        }
+        body.append("\nName: ").append(o.getName()).append('\n')
+                .append("E-Mail: ").append(o.getEmail()).append('\n')
+                .append("Telefon: ").append(o.getPhone()).append("\n\n");
+        o.getLines().forEach(l -> body.append("  ").append(l.quantity()).append(" × ").append(l.productName())
+                .append(" à ").append(eur.format(l.unitPriceCents() / 100.0)).append('\n'));
+        if (o.getDeliveryCents() > 0) {
+            body.append("  Lieferung ").append(eur.format(o.getDeliveryCents() / 100.0)).append('\n');
+        }
+        body.append("Summe (bezahlt): ").append(eur.format(o.getTotalCents() / 100.0)).append("\n\n");
+        if (o.getNote() != null) {
+            body.append("Hinweis:\n").append(o.getNote()).append('\n');
+        }
+
+        SimpleMailMessage msg = new SimpleMailMessage();
+        msg.setTo(cfg.to());
+        if (!cfg.from().isBlank()) {
+            msg.setFrom(cfg.from());
+        }
+        msg.setReplyTo(o.getEmail()); // per strengem Muster validiert, kein CR/LF möglich
+        msg.setSubject("Bezahlte Bestellung " + o.getReference());
+        msg.setText(body.toString());
+        try {
+            sender.send(msg);
+        } catch (MailException e) {
+            log.error("Benachrichtigung für Bestellung {} fehlgeschlagen", o.getReference(), e);
         }
     }
 }

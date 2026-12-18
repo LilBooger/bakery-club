@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeftIcon } from 'lucide-react';
 import type { Catalog } from '../lib/types';
 import type { Page } from '../lib/route';
-import { SITE } from '../lib/site';
+import { SITE, formatPrice } from '../lib/site';
 import { ALLERGENS } from '../lib/allergens';
 
 /*
@@ -105,6 +105,23 @@ function Datenschutz() {
         (Art. 9 Abs. 2 lit. a DSGVO – durch deine freiwillige Angabe).
       </p>
 
+      <h2>5a. Bestellungen aus dem Sortiment</h2>
+      <p>
+        Für eine Bestellung verarbeiten wir Name, E-Mail, Telefonnummer, Termin, bei Lieferung die Adresse, deinen
+        optionalen Hinweis sowie die bestellten Produkte und Beträge. Zweck ist die Abwicklung des Kaufvertrags
+        (Art. 6 Abs. 1 lit. b DSGVO). Bezahlte Bestellungen bewahren wir gemäß den handels- und steuerrechtlichen
+        Pflichten auf (§ 147 AO, § 257 HGB, Art. 6 Abs. 1 lit. c DSGVO). Nicht abgeschlossene Bestellungen löschen wir
+        automatisch nach 30 Tagen.
+      </p>
+      <h2>5b. Zahlungsabwicklung mit Stripe</h2>
+      <p>
+        Zur Zahlung leiten wir dich auf die Bezahlseite von Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower,
+        Dublin 2, Irland, weiter. Dafür übermitteln wir deine E-Mail-Adresse, Bestellnummer, Produkte und Beträge.
+        Deine Zahlungsdaten (z. B. Kartennummer) gibst du ausschließlich bei Stripe ein; wir erhalten sie nicht.
+        Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Stripe ist für die Zahlungsabwicklung eigenständig
+        verantwortlich und verarbeitet Daten auch in den USA; Stripe ist nach dem EU-US Data Privacy Framework
+        zertifiziert. Mehr unter <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer">stripe.com/de/privacy</a>.
+      </p>
       <h2>6. Referenzbilder</h2>
       <p>
         Hochgeladene Bilder werden auf Schadsoftware geprüft, neu gespeichert (dabei werden Metadaten wie
@@ -155,30 +172,41 @@ function Datenschutz() {
 function Agb() {
   return (
     <Shell title="Bestell- & Lieferbedingungen">
-      <h2>1. Anfrage und Vertragsschluss</h2>
+      <h2>1. Bestellung aus dem Sortiment und Vertragsschluss</h2>
       <p>
-        Die Darstellung des Sortiments ist kein bindendes Angebot. Mit dem Formular sendest du uns eine
-        unverbindliche Anfrage. Wir antworten mit einem Angebot inkl. Endpreis, ggf. Liefergebühr und Termin. Der
-        Vertrag kommt erst zustande, wenn du dieses Angebot ausdrücklich bestätigst.
+        Die Darstellung des Sortiments ist kein bindendes Angebot. In der Kasse wählst du Termin, Abholung oder
+        Lieferung und gibst deine Kontaktdaten an. Mit dem Button „Zahlungspflichtig bestellen“ gibst du ein
+        verbindliches Angebot ab und wirst zur Bezahlseite unseres Zahlungsdienstleisters Stripe weitergeleitet. Der
+        Vertrag kommt zustande, sobald die Zahlung erfolgreich abgeschlossen ist; du erhältst eine Bestätigung per E-Mail.
+        Können wir eine bezahlte Bestellung ausnahmsweise nicht erfüllen, melden wir uns sofort und erstatten den
+        vollen Betrag.
       </p>
-      <h2>2. Preise und Zahlung</h2>
+      <h2>2. Wunschtorten und individuelle Anfragen</h2>
+      <p>
+        Motivtorten und andere individuelle Wünsche fragst du über das Anfrageformular an. Diese Anfrage ist
+        unverbindlich. Wir antworten mit einem Angebot inkl. Endpreis, ggf. Liefergebühr und Termin. Der Vertrag
+        kommt erst zustande, wenn du dieses Angebot ausdrücklich bestätigst.
+      </p>
+      <h2>3. Preise und Zahlung</h2>
       <p>
         Alle Preise sind Endpreise in Euro{SITE.smallBusiness ? '; gemäß § 19 UStG wird keine Umsatzsteuer berechnet' : ' inkl. gesetzlicher MwSt.'}.
-        Bei Motivtorten kann eine Anzahlung von [z. B. 30 %] vereinbart werden. Zahlung per [Überweisung / PayPal / bar bei Abholung].
+        Bei Lieferung kommt eine Liefergebühr von {formatPrice(SITE.deliveryFeeCents)} hinzu; sie wird vor dem
+        Bestellen in der Kasse angezeigt. Bestellungen aus dem Sortiment bezahlst du online über Stripe
+        (z. B. Karte, Apple Pay, Google Pay). Bei individuellen Anfragen kann eine Anzahlung von [z. B. 30 %] vereinbart werden.
       </p>
-      <h2>3. Abholung und Lieferung</h2>
+      <h2>4. Abholung und Lieferung</h2>
       <p>
-        Abholung nach Terminvereinbarung bei {SITE.street}, {SITE.zipCity}. Lieferung im Umkreis von [x] km gegen Gebühr nach Absprache.
-        Bitte Kühlhinweise auf der Verpackung beachten.
+        Abholung zum gewählten Termin bei {SITE.street}, {SITE.zipCity}. Lieferung innerhalb von Neuss (PLZ 414…)
+        zum gewählten Termin. Bitte Kühlhinweise auf der Verpackung beachten.
       </p>
-      <h2>4. Kein Widerrufsrecht</h2>
+      <h2>5. Kein Widerrufsrecht</h2>
       <p>
         Ein Widerrufsrecht besteht nicht bei Waren, die nach Kundenspezifikation angefertigt werden oder schnell
         verderben können (§ 312g Abs. 2 Nr. 1 und Nr. 2 BGB). Das betrifft alle unsere frisch gebackenen Produkte.
       </p>
-      <h2>5. Stornierung</h2>
+      <h2>6. Stornierung</h2>
       <p>[Eigene Regelung eintragen, z. B. kostenfreie Stornierung bis 7 Tage vor Termin.]</p>
-      <h2>6. Allergene</h2>
+      <h2>7. Allergene</h2>
       <p>
         Zutaten und Allergene findest du bei jedem Produkt und auf der Seite <a href="#/allergene">Allergene &amp; Zutaten</a>.
         Spuren aller in unserer Küche verarbeiteten Allergene können nicht ausgeschlossen werden.

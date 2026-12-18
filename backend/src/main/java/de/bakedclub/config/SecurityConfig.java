@@ -48,6 +48,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.GET, "/api/products").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/inquiries").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders").permitAll()
+                        // Server-zu-Server von Stripe; geschützt durch HMAC-Signatur (StripeWebhookController)
+                        .requestMatchers(HttpMethod.POST, "/api/payments/stripe/webhook").permitAll()
                         .requestMatchers(HttpMethod.GET, "/actuator/health").permitAll()
                         .requestMatchers("/api/**", "/actuator/**").denyAll()
                         .anyRequest().permitAll()) // statisches Frontend

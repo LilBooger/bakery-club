@@ -3,6 +3,7 @@ package de.bakedclub.inquiry;
 import de.bakedclub.inquiry.InquiryRequest.Fulfilment;
 import de.bakedclub.inquiry.InquiryRequest.InquiryType;
 import de.bakedclub.inquiry.InquiryRequest.Occasion;
+import de.bakedclub.web.validation.InputRules;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -85,14 +86,15 @@ public class Inquiry {
         this.createdAt = createdAt;
         this.type = r.type();
         this.occasion = r.occasion();
-        this.productWish = r.productWish().strip();
+        this.productWish = InputRules.normalize(r.productWish());
         this.servings = r.servings();
         this.desiredDate = r.desiredDate();
         this.fulfilment = r.fulfilment();
         this.budget = blankToNull(r.budget());
-        this.message = r.message().strip();
-        this.name = r.name().strip();
-        this.email = r.email().strip();
+        // Einheitlich normalisiert speichern (Unicode NFC, Zeilenenden \n)
+        this.message = InputRules.normalize(r.message());
+        this.name = InputRules.normalize(r.name());
+        this.email = InputRules.normalize(r.email()).toLowerCase(java.util.Locale.ROOT);
         this.phone = blankToNull(r.phone());
         this.lines = new ArrayList<>(lines);
         this.attachments = new ArrayList<>(attachments);

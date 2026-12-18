@@ -23,6 +23,9 @@ export const SITE = {
   maxUploadFiles: 3,
   maxUploadMb: 5,
   retentionDays: 90,
+  /** Muss zu bakedclub.checkout in application.yml passen (Backend rechnet verbindlich). */
+  deliveryFeeCents: 500,
+  deliveryZipPrefixes: ['414'] as readonly string[],
 } as const;
 
 export const priceNote = SITE.smallBusiness

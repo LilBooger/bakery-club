@@ -1,4 +1,4 @@
-import type { Catalog, InquiryPayload } from './types';
+import type { Catalog, InquiryPayload, OrderPayload } from './types';
 import localCatalog from '@catalog';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? '/api';
@@ -40,4 +40,41 @@ export async function sendInquiry(payload: InquiryPayload, files: File[]): Promi
   const res = await fetch(`${API_BASE}/inquiries`, { method: 'POST', body: form });
   if (!res.ok) throw new Error(await readProblem(res));
   return (await res.json()) as InquiryResult;
+}
+
+export interface OrderResult {
+  reference: string;
+  checkoutUrl: string;
+}
+
+/**
+ * Legt die Bestellung an und liefert die Stripe-Bezahlseite. Preise rechnet allein das Backend.
+ * Die Weiterleitung erfolgt nur zu checkout.stripe.com oder zur eigenen Dankeseite.
+ */
+export async function createOrder(payload: OrderPayload): Promise<OrderResult> {
+  if (DEMO) {
+    await new Promise((r) => setTimeout(r, 900));
+    const reference = 'BO-DEMO' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    return { reference, checkoutUrl: `#/bestellung/danke?ref=${reference}&demo=1` };
+  }
+  const res = await fetch(`${API_BASE}/orders`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error(await readProblem(res));
+  const data = (await res.json()) as OrderResult;
+  if (!isSafeRedirect(data.checkoutUrl)) throw new Error('Unerwartete Antwort vom Server.');
+  return data;
+}
+
+/** Schutz vor Open Redirect: nur Stripe-Checkout oder eigene Seite. */
+export function isSafeRedirect(url: string): boolean {
+  if (url.startsWith('#/')) return true;
+  try {
+    const u = new URL(url, window.location.origin);
+    return (u.protocol === 'https:' && u.hostname === 'checkout.stripe.com') || u.origin === window.location.origin;
+  } catch {
+    return false;
+  }
 }

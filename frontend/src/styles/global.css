@@ -96,7 +96,8 @@
   --surface: var(--paper);
   --overlay: var(--paper);
   --overlay-foreground: var(--ink);
-  --overlay-shadow: 4px 4px 0 var(--burgundy);
+  /* Popover (Kalender, Auswahl): klarer Rahmen + weicher Schatten statt Versatzschatten */
+  --overlay-shadow: 0 12px 32px -8px rgb(42 4 16 / .22), 0 2px 6px rgb(42 4 16 / .08);
   --segment: var(--pink);
   --segment-foreground: var(--burgundy);
   --field-background: var(--paper);
@@ -204,6 +205,7 @@
 
   /* HeroUI an die übrigen Formularfelder angleichen */
   .label { font-size: .92rem; font-weight: 700; }
+  .popover, .select__popover { border: 2px solid var(--burgundy); border-radius: 1rem; }
   .select__trigger, .number-field__group, .date-input-group { min-height: 3rem; font-size: 1rem; }
   .select__trigger { align-items: center; }
   .number-field__input { font-size: 1rem; }

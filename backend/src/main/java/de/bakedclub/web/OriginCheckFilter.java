@@ -30,6 +30,9 @@ import java.util.Set;
 @Order(Ordered.HIGHEST_PRECEDENCE + 5)
 public class OriginCheckFilter extends OncePerRequestFilter {
 
+    /** Formular-Endpunkte des Shops. Der Stripe-Webhook ist bewusst ausgenommen (Server-zu-Server, signiert). */
+    static final Set<String> PROTECTED = Set.of("/api/inquiries", "/api/orders");
+
     private final Set<String> allowed;
 
     public OriginCheckFilter(BakedClubProperties props) {
@@ -38,7 +41,7 @@ public class OriginCheckFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !("POST".equals(request.getMethod()) && "/api/inquiries".equals(request.getRequestURI()));
+        return !("POST".equals(request.getMethod()) && PROTECTED.contains(request.getRequestURI()));
     }
 
     @Override

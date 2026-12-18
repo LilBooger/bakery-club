@@ -5,9 +5,10 @@
  * passiert im Backend (Magic Bytes, Dekodierung, Neu-Encoding, Virenscan),
  * weil sich alles im Browser umgehen lässt.
  */
-export const ACCEPTED_MIME = ['image/jpeg', 'image/png', 'image/webp'] as const;
+/** Nur JPG und PNG – WebP-Decoder hatten kritische Lücken (z. B. CVE-2023-4863), Angriffsfläche klein halten. */
+export const ACCEPTED_MIME = ['image/jpeg', 'image/png', '.jpg', '.jpeg', '.png'] as const;
 
-export type UploadCheck = { ok: true; kind: 'jpeg' | 'png' | 'webp' } | { ok: false; reason: string };
+export type UploadCheck = { ok: true; kind: 'jpeg' | 'png' } | { ok: false; reason: string };
 
 export function sniffImage(bytes: Uint8Array): 'jpeg' | 'png' | 'webp' | null {
   const b = bytes;
@@ -76,8 +77,8 @@ export async function checkUpload(file: File, maxMb: number): Promise<UploadChec
   }
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const kind = sniffImage(head);
-  if (!kind) {
-    return { ok: false, reason: 'Nur echte JPG-, PNG- oder WebP-Bilder sind erlaubt.' };
+  if (!kind || kind === 'webp') {
+    return { ok: false, reason: 'Nur echte JPG- oder PNG-Bilder sind erlaubt.' };
   }
   const dims = readDimensions(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer()), kind);
   if (dims && (dims[0] < 1 || dims[1] < 1 || dims[0] > MAX_SIDE_PX || dims[1] > MAX_SIDE_PX || dims[0] * dims[1] > MAX_PIXELS)) {
