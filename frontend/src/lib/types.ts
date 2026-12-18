@@ -25,6 +25,8 @@ export interface Product {
   orderable: boolean;
   badge?: string;
   illustration: Illustration;
+  /** Freigestelltes Produktfoto (Beispielmotiv) für die Sortimentskarte */
+  photo?: string;
   image?: string;
   allergens: AllergenCode[];
   /** Zutatenverzeichnis, Allergene mit **...** markiert (LMIV Art. 21) */

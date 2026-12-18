@@ -6,7 +6,7 @@ sicherem Bild-Upload.
 
 | Teil | Stack |
 |---|---|
-| `frontend/` | React 19, TypeScript, Vite 7, selbst gehostete Fonts (Bagel Fat One, DM Sans) |
+| `frontend/` | React 19, TypeScript, Vite 7, Tailwind CSS 4, shadcn/ui (Radix), lucide-react, selbst gehostete Fonts (Bagel Fat One, DM Sans) |
 | `backend/` | Spring Boot 3.5, Java 21, Spring Security, JPA + Flyway (H2 dev / PostgreSQL prod) |
 | `deploy/`, `Dockerfile`, `docker-compose.yml` | Caddy (TLS) → App → Postgres + ClamAV |
 
@@ -23,7 +23,7 @@ cd frontend && npm install && npm run dev
 Nur die Oberfläche ohne Backend ansehen: `npm run build:demo && npm run preview`
 (Sortiment aus `catalog.json`, Formularversand wird simuliert).
 
-Tests: `cd backend && mvn test` · `cd frontend && npx tsc -b`
+Tests: `cd backend && mvn test` · `cd frontend && npx tsc -b && npm test`
 
 ## Produktion
 
@@ -65,3 +65,25 @@ RetentionJob (03:30): löscht Anfragen + Bilder nach 90 Tagen
 - [ ] Online-Zahlung (falls gewünscht) über PSP (Stripe/PayPal/Mollie) – dann Button „zahlungspflichtig bestellen“ (§ 312j BGB).
 
 Details zu Sicherheit, Normen und Datenschutz: [`docs/SECURITY_COMPLIANCE.md`](docs/SECURITY_COMPLIANCE.md)
+
+## UI & Design-Skills
+
+- Komponenten folgen dem shadcn/ui-Modell (`frontend/src/components/ui`, Konfiguration in `frontend/components.json`).
+  Weitere Bausteine: `npx shadcn@latest add <name>` im Ordner `frontend/`.
+- Markenfarben und Schriften liegen als Tokens in `frontend/src/styles/global.css` (`@theme`).
+- Für KI-Agenten (Claude Code u. a.) liegen zwei Design-Skills unter `.claude/skills/`:
+  - `ui-ux-pro-max` (nextlevelbuilder/ui-ux-pro-max-skill, MIT) – UX-Regeln, Paletten, Stack-Guidelines,
+    z. B. `python3 .claude/skills/ui-ux-pro-max/scripts/search.py "form validation" --domain ux`
+  - `frontend-design` (anthropics/skills, Apache 2.0) – Leitlinien für eigenständiges, nicht-generisches Design
+
+## Zusammenführung mit dem zweiten Entwurf
+
+Aus dem Entwurf „Baked-Club-Projekt“ wurden übernommen: Sortimentskarten mit Plus-Button und Mengen-Badge,
+Detail-Dialog mit Mengenwahl, Toast „… in der Box“, Galerie mit Originalfotos und „Als Vorlage anfragen“,
+Bogenkanten, handgezeichnete Akzente, Scrollspy in der Navigation, Bildgrößen-Vorprüfung im Browser,
+die Origin-Prüfung im Backend und die Freigabe-Checkliste ([docs/FREIGABE.md](docs/FREIGABE.md)).
+Backend, Katalog (12 Produkte mit Allergenen) und Datenhaltung bleiben die dieses Repos.
+
+- `frontend/public/img/galerie/` – Originalaufnahmen echter Bestellungen
+- `frontend/public/img/shop/` – freigestellte **Beispielmotive** (KI-generiert), vor dem Start ersetzen
+- `frontend/public/licenses/` – Lizenztexte gebündelter Bibliotheken und Schriften

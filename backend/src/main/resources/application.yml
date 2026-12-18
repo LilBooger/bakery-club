@@ -44,7 +44,7 @@ bakedclub:
     max-files: 3
     max-file-bytes: 5242880
     max-side-px: 6000
-    max-pixels: 36000000
+    max-pixels: 16000000   # 16 MP wie im ZIP-Entwurf (Speicherlast beim Dekodieren)
   rate-limit:
     requests: 5
     window: 10m

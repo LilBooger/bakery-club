@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ArrowLeftIcon } from 'lucide-react';
 import type { Catalog } from '../lib/types';
 import type { Page } from '../lib/route';
 import { SITE } from '../lib/site';
@@ -11,10 +12,13 @@ import { ALLERGENS } from '../lib/allergens';
 
 function Shell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="section legal" aria-labelledby="legal-title">
-      <div className="wrap narrow">
-        <a href="#top" className="back">← Zurück zur Startseite</a>
-        <h1 id="legal-title">{title}</h1>
+    <section aria-labelledby="legal-title" className="py-[clamp(3rem,6vw,5rem)]">
+      <div className="narrow prose-legal">
+        <a href="#top" className="mb-6 inline-flex min-h-11 items-center gap-1.5 font-bold text-burgundy">
+          <ArrowLeftIcon className="size-4" aria-hidden="true" />
+          Zurück zur Startseite
+        </a>
+        <h1 id="legal-title" className="mb-4 text-[clamp(2.2rem,5vw,3.4rem)] text-burgundy">{title}</h1>
         {children}
       </div>
     </section>
@@ -143,7 +147,7 @@ function Datenschutz() {
         Art. 32 DSGVO ein (u. a. Zugriffsbeschränkung, Verschlüsselung, automatische Löschung, Schadsoftware-Prüfung).
         Eine automatisierte Entscheidungsfindung findet nicht statt.
       </p>
-      <p className="muted small">Stand: {new Date().toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</p>
+      <p className="text-sm text-muted-foreground">Stand: {new Date().toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</p>
     </Shell>
   );
 }
@@ -192,8 +196,8 @@ function Allergene({ catalog }: { catalog: Catalog | null }) {
         Zutatenverzeichnis findest du bei jedem Produkt unter „Zutaten &amp; Allergene“.
       </p>
       {catalog && (
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Allergen-Tabelle">
-          <table className="allergen-table">
+        <div className="overflow-x-auto rounded-lg border-2 border-burgundy bg-paper" tabIndex={0} role="region" aria-label="Allergen-Tabelle">
+          <table className="allergen-table min-w-[900px] border-collapse text-[.85rem] [&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:text-center [&_th]:border-b [&_th]:px-2.5 [&_th]:py-2 [&_thead_th]:h-[150px] [&_thead_th]:align-bottom [&_tbody_th]:text-left [&_tbody_th]:whitespace-nowrap">
             <thead>
               <tr>
                 <th scope="col">Produkt</th>
@@ -205,7 +209,7 @@ function Allergene({ catalog }: { catalog: Catalog | null }) {
                 <tr key={p.id}>
                   <th scope="row">{p.name}</th>
                   {codes.map((c) => (
-                    <td key={c}>{p.allergens.includes(c) ? <span aria-label="enthalten">●</span> : <span aria-label="nicht enthalten">–</span>}</td>
+                    <td key={c}>{p.allergens.includes(c) ? <span aria-label="enthalten" className="text-burgundy">●</span> : <span aria-label="nicht enthalten">–</span>}</td>
                   ))}
                 </tr>
               ))}

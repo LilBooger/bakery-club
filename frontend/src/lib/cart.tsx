@@ -2,26 +2,27 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNo
 import type { CartLine, Product } from './types';
 
 type Action =
-  | { type: 'add'; product: Product }
+  | { type: 'add'; product: Product; quantity?: number }
   | { type: 'set'; productId: string; quantity: number }
   | { type: 'clear' };
 
-const MAX_QTY = 50;
+export const MAX_QTY = 50;
 // sessionStorage = technisch notwendige Speicherung zur Bereitstellung des
 // vom Nutzer gewünschten Dienstes (§ 25 Abs. 2 Nr. 2 TDDDG) – kein Consent nötig.
 const KEY = 'bakedclub.cart.v1';
 
-function reducer(state: CartLine[], action: Action): CartLine[] {
+export function reducer(state: CartLine[], action: Action): CartLine[] {
   switch (action.type) {
     case 'add': {
       const p = action.product;
+      const n = Math.max(1, Math.floor(action.quantity ?? 1));
       const hit = state.find((l) => l.productId === p.id);
       if (hit) {
         return state.map((l) =>
-          l.productId === p.id ? { ...l, quantity: Math.min(MAX_QTY, l.quantity + 1) } : l,
+          l.productId === p.id ? { ...l, quantity: Math.min(MAX_QTY, l.quantity + n) } : l,
         );
       }
-      return [...state, { productId: p.id, name: p.name, unit: p.unit, priceCents: p.priceCents, quantity: 1 }];
+      return [...state, { productId: p.id, name: p.name, unit: p.unit, priceCents: p.priceCents, quantity: Math.min(MAX_QTY, n) }];
     }
     case 'set':
       return state
@@ -45,7 +46,8 @@ interface CartCtx {
   lines: CartLine[];
   count: number;
   totalCents: number;
-  add: (p: Product) => void;
+  add: (p: Product, quantity?: number) => void;
+  quantityOf: (id: string) => number;
   setQty: (id: string, q: number) => void;
   clear: () => void;
 }
@@ -68,7 +70,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       lines,
       count: lines.reduce((n, l) => n + l.quantity, 0),
       totalCents: lines.reduce((n, l) => n + l.quantity * l.priceCents, 0),
-      add: (product) => dispatch({ type: 'add', product }),
+      add: (product, quantity) => dispatch({ type: 'add', product, quantity }),
+      quantityOf: (id) => lines.find((l) => l.productId === id)?.quantity ?? 0,
       setQty: (productId, quantity) => dispatch({ type: 'set', productId, quantity }),
       clear: () => dispatch({ type: 'clear' }),
     }),

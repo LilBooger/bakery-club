@@ -5,3 +5,7 @@ data/
 .env
 *.log
 backend/src/main/resources/static/
+
+# Build-Info von tsc -b
+*.tsbuildinfo
+__pycache__/
