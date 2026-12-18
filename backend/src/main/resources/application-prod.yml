@@ -26,7 +26,7 @@ bakedclub:
     enabled: true
     host: ${CLAMAV_HOST:clamav}
     port: 3310
-  notify:
+  notification:
     enabled: true
     to: ${NOTIFY_TO}
     from: ${NOTIFY_FROM}

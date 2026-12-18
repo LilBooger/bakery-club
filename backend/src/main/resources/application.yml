@@ -49,7 +49,7 @@ bakedclub:
     window: 10m
   clamav:
     enabled: false                # lokal ohne ClamAV; in prod zwingend an
-  notify:
+  notification:
     enabled: false
 
 logging:

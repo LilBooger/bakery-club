@@ -34,7 +34,7 @@ public class NotificationService {
     }
 
     public void newInquiry(Inquiry i) {
-        var cfg = props.notify();
+        var cfg = props.notification();
         JavaMailSender sender = mailSender.getIfAvailable();
         if (!cfg.enabled() || sender == null || cfg.to().isBlank()) {
             return;

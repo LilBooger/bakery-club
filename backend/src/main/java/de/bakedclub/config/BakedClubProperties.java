@@ -12,7 +12,7 @@ public record BakedClubProperties(
         @DefaultValue Uploads uploads,
         @DefaultValue RateLimit rateLimit,
         @DefaultValue ClamAv clamav,
-        @DefaultValue Notify notify,
+        @DefaultValue Notification notification,
         @DefaultValue("90") int retentionDays,
         @DefaultValue("3") int leadTimeDays,
         @DefaultValue("http://localhost:5173") List<String> allowedOrigins
@@ -38,7 +38,7 @@ public record BakedClubProperties(
             @DefaultValue("10000") int timeoutMs
     ) {}
 
-    public record Notify(
+    public record Notification(
             @DefaultValue("false") boolean enabled,
             @DefaultValue("") String to,
             @DefaultValue("") String from
