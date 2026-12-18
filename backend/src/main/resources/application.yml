@@ -16,8 +16,6 @@ spring:
       ddl-auto: none              # Schema kommt ausschließlich aus Flyway
   flyway:
     enabled: true
-  mail:
-    host: ""                      # leer = kein Mailversand
 
 server:
   error:
@@ -25,6 +23,9 @@ server:
     include-message: never
 
 management:
+  health:
+    mail:
+      enabled: false              # lokal kein SMTP; in prod wieder an
   endpoints:
     web:
       exposure:

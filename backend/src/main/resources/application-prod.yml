@@ -14,6 +14,11 @@ spring:
       mail.smtp.starttls.enable: true
       mail.smtp.starttls.required: true
 
+management:
+  health:
+    mail:
+      enabled: true
+
 server:
   forward-headers-strategy: native   # hinter TLS-Reverse-Proxy (Caddy/Nginx)
 
