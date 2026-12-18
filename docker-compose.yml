@@ -1,0 +1,52 @@
+# Produktionsnahes Setup: Caddy (TLS) -> App -> Postgres + ClamAV im internen Netz.
+# Geheimnisse in .env (nicht ins Git!), siehe .env.example.
+services:
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [app]
+    networks: [edge]
+    restart: unless-stopped
+
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/bakedclub
+      CLAMAV_HOST: clamav
+    volumes:
+      - uploads:/var/lib/bakedclub/uploads
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    depends_on: [db, clamav]
+    networks: [edge, internal]
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bakedclub
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    restart: unless-stopped
+
+  clamav:
+    image: clamav/clamav:stable
+    networks: [internal]
+    restart: unless-stopped
+
+networks:
+  edge: {}
+  internal: { internal: true }
+
+volumes:
+  pgdata: {}
+  uploads: {}
+  caddy_data: {}

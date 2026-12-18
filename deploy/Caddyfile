@@ -1,0 +1,13 @@
+# Automatisches HTTPS (Let's Encrypt), TLS 1.2+ und HTTP/2/3 per Default.
+bakedclub.de, www.bakedclub.de {
+	encode zstd gzip
+	request_body {
+		max_size 17MB
+	}
+	reverse_proxy app:8080
+	log {
+		output file /data/access.log {
+			roll_keep_for 336h  # 14 Tage, siehe Datenschutzerklärung
+		}
+	}
+}

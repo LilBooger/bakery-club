@@ -1,0 +1,32 @@
+# Aktivieren mit SPRING_PROFILES_ACTIVE=prod. Geheimnisse NUR über Umgebungsvariablen.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USER}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+
+server:
+  forward-headers-strategy: native   # hinter TLS-Reverse-Proxy (Caddy/Nginx)
+
+bakedclub:
+  allowed-origins:
+    - ${PUBLIC_ORIGIN}
+  uploads:
+    dir: /var/lib/bakedclub/uploads
+  clamav:
+    enabled: true
+    host: ${CLAMAV_HOST:clamav}
+    port: 3310
+  notify:
+    enabled: true
+    to: ${NOTIFY_TO}
+    from: ${NOTIFY_FROM}

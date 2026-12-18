@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: bakedclub
+  servlet:
+    multipart:
+      max-file-size: 5MB          # pro Datei
+      max-request-size: 16MB      # 3 Bilder + JSON
+      file-size-threshold: 1MB    # darüber temporär auf Platte statt im RAM
+  datasource:
+    url: jdbc:h2:file:./data/bakedclub;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none              # Schema kommt ausschließlich aus Flyway
+  flyway:
+    enabled: true
+  mail:
+    host: ""                      # leer = kein Mailversand
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+bakedclub:
+  retention-days: 90
+  lead-time-days: 3
+  allowed-origins:
+    - http://localhost:5173
+  uploads:
+    dir: ./data/uploads
+    max-files: 3
+    max-file-bytes: 5242880
+    max-side-px: 6000
+    max-pixels: 36000000
+  rate-limit:
+    requests: 5
+    window: 10m
+  clamav:
+    enabled: false                # lokal ohne ClamAV; in prod zwingend an
+  notify:
+    enabled: false
+
+logging:
+  level:
+    root: INFO

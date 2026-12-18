@@ -1,0 +1,107 @@
+{
+  "_hinweis": "BEISPIELDATEN: Preise, Zutaten und Allergene vor Livegang durch die echten Rezepturen ersetzen (LMIV Art. 9, 14). Allergene im Zutatentext mit **...** hervorheben.",
+  "categories": [
+    { "id": "cookies", "label": "Melt Cookies" },
+    { "id": "brownies", "label": "Fudge Brownies" },
+    { "id": "cupcakes", "label": "Cupcakes" },
+    { "id": "kuchen", "label": "Kuchen & Torten" }
+  ],
+  "products": [
+    {
+      "id": "melt-classic", "category": "cookies", "name": "Melt Cookie Classic",
+      "description": "Braune Butter, dicker Zartbitter-Kern, eine Prise Meersalz. Warm ein Traum.",
+      "priceCents": 350, "unit": "Stück", "fromPrice": false, "orderable": true, "badge": "Bestseller",
+      "illustration": "cookie",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "**Weizenmehl**, **Butter**, brauner Zucker, Zartbitterschokolade (Kakaomasse, Zucker, Kakaobutter, Emulgator **Sojalecithin**), **Ei**, Zucker, Backtriebmittel Natron, Meersalz, Vanilleextrakt."
+    },
+    {
+      "id": "melt-pistazie", "category": "cookies", "name": "Melt Cookie Pistazie",
+      "description": "Weiße Schokolade außen, flüssige Pistaziencreme innen.",
+      "priceCents": 400, "unit": "Stück", "fromPrice": false, "orderable": true,
+      "illustration": "cookie-green",
+      "allergens": ["gluten", "eggs", "milk", "nuts", "soy"],
+      "ingredients": "**Weizenmehl**, **Butter**, Pistaziencreme (**Pistazien** 40 %, Zucker, Sonnenblumenöl, **Magermilchpulver**), weiße Schokolade (Zucker, Kakaobutter, **Vollmilchpulver**, Emulgator **Sojalecithin**), **Ei**, brauner Zucker, Natron, Salz."
+    },
+    {
+      "id": "melt-red-velvet", "category": "cookies", "name": "Melt Cookie Red Velvet",
+      "description": "Kakao-Teig in Samtrot mit cremiger Frischkäse-Füllung.",
+      "priceCents": 380, "unit": "Stück", "fromPrice": false, "orderable": true,
+      "illustration": "cookie-red",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "**Weizenmehl**, **Butter**, Zucker, **Frischkäse**, weiße Schokolade (Zucker, Kakaobutter, **Vollmilchpulver**, Emulgator **Sojalecithin**), **Ei**, Kakaopulver, Farbstoff Rote-Bete-Saft-Konzentrat, Natron, Salz."
+    },
+    {
+      "id": "melt-box-6", "category": "cookies", "name": "Melt Cookie Box",
+      "description": "6 Cookies, frei mischbar. Sorten einfach im Anfrage-Text angeben.",
+      "priceCents": 1990, "unit": "6er-Box", "fromPrice": false, "orderable": true, "badge": "Spar-Box",
+      "illustration": "cookie-box",
+      "allergens": ["gluten", "eggs", "milk", "nuts", "soy"],
+      "ingredients": "Je nach gewählter Sorte – siehe einzelne Melt Cookies. Kann **Pistazien** enthalten."
+    },
+    {
+      "id": "fudge-classic", "category": "brownies", "name": "Fudge Brownie Classic",
+      "description": "Kompakt, feucht, mit knackiger Kruste. 70 % Kakao.",
+      "priceCents": 320, "unit": "Stück", "fromPrice": false, "orderable": true, "badge": "Bestseller",
+      "illustration": "brownie",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "Zartbitterschokolade 35 % (Kakaomasse, Zucker, Kakaobutter, Emulgator **Sojalecithin**), **Butter**, Zucker, **Ei**, **Weizenmehl**, Kakaopulver, Salz."
+    },
+    {
+      "id": "fudge-salted-caramel", "category": "brownies", "name": "Fudge Brownie Salted Caramel",
+      "description": "Unser Classic mit einer Schicht hausgemachtem Salzkaramell.",
+      "priceCents": 360, "unit": "Stück", "fromPrice": false, "orderable": true,
+      "illustration": "brownie-caramel",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "Zartbitterschokolade (Kakaomasse, Zucker, Kakaobutter, Emulgator **Sojalecithin**), **Butter**, Zucker, **Sahne**, **Ei**, **Weizenmehl**, Kakaopulver, Meersalz."
+    },
+    {
+      "id": "fudge-cookie-dough", "category": "brownies", "name": "Fudge Brownie Cookie Dough",
+      "description": "Brownie unten, Cookie-Teig oben – das Beste aus beiden Welten.",
+      "priceCents": 380, "unit": "Stück", "fromPrice": false, "orderable": true, "badge": "Neu",
+      "illustration": "brownie-dough",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "Zartbitterschokolade (Kakaomasse, Zucker, Kakaobutter, Emulgator **Sojalecithin**), **Butter**, Zucker, **Weizenmehl** (hitzebehandelt), **Ei**, brauner Zucker, Kakaopulver, Salz."
+    },
+    {
+      "id": "brownie-box-9", "category": "brownies", "name": "Brownie Box",
+      "description": "9 Brownies, gemischt oder sortenrein – perfekt fürs Büro.",
+      "priceCents": 2690, "unit": "9er-Box", "fromPrice": false, "orderable": true, "badge": "Spar-Box",
+      "illustration": "brownie-box",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "Je nach gewählter Sorte – siehe einzelne Fudge Brownies."
+    },
+    {
+      "id": "cupcakes-perlen", "category": "cupcakes", "name": "Vanille-Cupcakes mit Zuckerperlen",
+      "description": "Fluffiger Rührteig, Vanille-Buttercreme, essbare Perlen.",
+      "priceCents": 1800, "unit": "6er-Box", "fromPrice": false, "orderable": true,
+      "illustration": "cupcake", "image": "cupcakes-perlen",
+      "allergens": ["gluten", "eggs", "milk"],
+      "ingredients": "**Weizenmehl**, **Butter**, Puderzucker, Zucker, **Ei**, **Milch**, Zuckerperlen (Zucker, Reisstärke, Überzugsmittel Carnaubawachs), Vanilleextrakt, Backpulver, Salz."
+    },
+    {
+      "id": "karottenkuchen", "category": "kuchen", "name": "Karottenkuchen",
+      "description": "Saftig, mit Walnüssen und Frischkäse-Frosting. Reicht für ca. 12 Stücke.",
+      "priceCents": 3400, "unit": "ganzer Kuchen (Ø 24 cm)", "fromPrice": false, "orderable": true,
+      "illustration": "cake", "image": "karottenkuchen",
+      "allergens": ["gluten", "eggs", "milk", "nuts"],
+      "ingredients": "Karotten 25 %, **Weizenmehl**, Zucker, Rapsöl, **Frischkäse**, **Walnüsse**, **Butter**, **Ei**, Puderzucker, Marzipan (**Mandeln**, Zucker), Zimt, Backpulver, Salz, Lebensmittelfarbe (Paprikaextrakt, Spirulina)."
+    },
+    {
+      "id": "vintage-herztorte", "category": "kuchen", "name": "Vintage-Herztorte",
+      "description": "Herzform mit Rüschen-Buttercreme, Schleifen und Motiv nach Wahl.",
+      "priceCents": 4500, "unit": "ab 8 Personen", "fromPrice": true, "orderable": false,
+      "illustration": "torte", "image": "herz-torte-leo",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "Abhängig von Füllung und Motiv – Zutatenverzeichnis erhältst du mit deinem Angebot."
+    },
+    {
+      "id": "motivtorte", "category": "kuchen", "name": "Motivtorte nach Wunsch",
+      "description": "Geburtstag, Jubiläum, Firmenfeier: Dein Motiv, unsere Torte.",
+      "priceCents": 5500, "unit": "ab 10 Personen", "fromPrice": true, "orderable": false, "badge": "Auf Anfrage",
+      "illustration": "torte", "image": "biker-torte",
+      "allergens": ["gluten", "eggs", "milk", "soy"],
+      "ingredients": "Abhängig von Füllung und Motiv – Zutatenverzeichnis erhältst du mit deinem Angebot."
+    }
+  ]
+}
