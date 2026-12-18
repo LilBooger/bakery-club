@@ -13,10 +13,12 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # Branch statt Commit-ID auschecken (Commit-IDs dieses Repos werden vom Checkout-Schritt nicht gefunden)
-          ref: ${{ github.ref }}
+      # Dieses Repo nutzt SHA-256-Commit-IDs; actions/checkout legt immer ein SHA-1-Repo an
+      # („mismatched algorithms“). git clone erkennt das Format selbst.
+      - name: Checkout
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+        env:
+          TOKEN: ${{ github.token }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -32,10 +34,12 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          # Branch statt Commit-ID auschecken (Commit-IDs dieses Repos werden vom Checkout-Schritt nicht gefunden)
-          ref: ${{ github.ref }}
+      # Dieses Repo nutzt SHA-256-Commit-IDs; actions/checkout legt immer ein SHA-1-Repo an
+      # („mismatched algorithms“). git clone erkennt das Format selbst.
+      - name: Checkout
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+        env:
+          TOKEN: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
