@@ -2,7 +2,9 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'rea
 import { CheckIcon, ImagePlusIcon, Loader2Icon, PartyPopperIcon, XIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Input, NativeSelect, Textarea } from '@/components/ui/input';
+import { Input, Textarea } from '@/components/ui/input';
+import { I18nProvider } from '@heroui/react';
+import { ConsentCheckbox, DesiredDateField, FulfilmentRadio, OccasionSelect, ServingsField } from './HeroFields';
 import { Label } from '@/components/ui/label';
 import { GALLERY, type GalleryItem } from './Gallery';
 import { HeartDoodle, Spark } from './Doodles';
@@ -123,7 +125,11 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
     if (!payload.privacyConsent) errs.privacyConsent = 'Bitte bestätige die Datenschutzhinweise.';
     setErrors(errs);
     if (Object.keys(errs).length) {
-      const first = formRef.current?.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0]}"]`);
+      // Erstes fehlerhafte Feld fokussieren – bei HeroUI-Feldern das sichtbare Element, nicht das versteckte Input
+      const key = Object.keys(errs)[0];
+      const first = formRef.current?.querySelector<HTMLElement>(
+        `[data-field="${key}"] [role="spinbutton"], [data-field="${key}"] input:not([type="hidden"]), [name="${key}"]:not([type="hidden"])`,
+      );
       first?.focus();
       return;
     }
@@ -217,6 +223,7 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
           </figure>
         </div>
 
+        <I18nProvider locale="de-DE">
         <form
           ref={formRef}
           onSubmit={onSubmit}
@@ -285,35 +292,13 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
                 </label>
               ))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className={fieldCls}>
-                <Label htmlFor={f('occasion')}>Anlass *</Label>
-                <NativeSelect id={f('occasion')} name="occasion" defaultValue="GEBURTSTAG" required>
-                  {OCCASIONS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-                </NativeSelect>
-              </div>
-              <div className={fieldCls}>
-                <Label htmlFor={f('servings')}>Personen / Stückzahl</Label>
-                <Input id={f('servings')} name="servings" type="number" min={1} max={500} inputMode="numeric" />
-              </div>
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <OccasionSelect options={OCCASIONS} defaultValue="GEBURTSTAG" />
+              <ServingsField />
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className={fieldCls}>
-                <Label htmlFor={f('desiredDate')}>Wunschtermin *</Label>
-                <Input id={f('desiredDate')} name="desiredDate" type="date" min={earliest} required {...errProps('desiredDate')} />
-                <Err name="desiredDate" />
-              </div>
-              <div className={fieldCls}>
-                <span className="text-[.92rem] font-bold" id={f('fulfil')}>Abholung oder Lieferung</span>
-                <div className="flex min-h-12 items-center gap-5" role="radiogroup" aria-labelledby={f('fulfil')}>
-                  {[['ABHOLUNG', 'Abholung'], ['LIEFERUNG', 'Lieferung']].map(([v, l]) => (
-                    <label key={v} className="inline-flex min-h-11 items-center gap-2 font-semibold">
-                      <input type="radio" name="fulfilment" value={v} defaultChecked={v === 'ABHOLUNG'} className="size-5 accent-burgundy" />
-                      {l}
-                    </label>
-                  ))}
-                </div>
-              </div>
+            <div className="grid items-start gap-4 sm:grid-cols-2">
+              <DesiredDateField min={earliest} error={errors.desiredDate} />
+              <FulfilmentRadio />
             </div>
             <div className={fieldCls}>
               <Label htmlFor={f('budget')}>Budget (optional)</Label>
@@ -408,17 +393,11 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
           </fieldset>
 
           <div className="grid gap-1.5">
-            <div className="flex items-start gap-3 text-[.92rem]">
-              <input
-                id={f('privacyConsent')} type="checkbox" name="privacyConsent" required
-                className="mt-0.5 size-5 flex-none accent-burgundy" {...errProps('privacyConsent')}
-              />
-              <label htmlFor={f('privacyConsent')}>
-                Ich habe die <a href="#/datenschutz" target="_blank" rel="noopener" className="font-semibold underline">Datenschutzhinweise</a> gelesen.
-                Meine Angaben und Bilder werden nur zur Bearbeitung dieser Anfrage verwendet und spätestens {SITE.retentionDays} Tage
-                nach Abschluss gelöscht. *
-              </label>
-            </div>
+            <ConsentCheckbox error={errors.privacyConsent}>
+              Ich habe die <a href="#/datenschutz" target="_blank" rel="noopener" className="font-semibold underline">Datenschutzhinweise</a> gelesen.
+              Meine Angaben und Bilder werden nur zur Bearbeitung dieser Anfrage verwendet und spätestens {SITE.retentionDays} Tage
+              nach Abschluss gelöscht. *
+            </ConsentCheckbox>
             <Err name="privacyConsent" />
           </div>
 
@@ -434,6 +413,7 @@ export function InquiryForm({ prefill, onPrefillUsed }: { prefill: Prefill | nul
             Mit dem Absenden entsteht noch kein Kaufvertrag. Verbindlich wird es erst, wenn du unser Angebot bestätigst.
           </p>
         </form>
+        </I18nProvider>
       </div>
     </section>
   );

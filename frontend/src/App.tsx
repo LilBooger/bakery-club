@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import type { Catalog, Product } from './lib/types';
 import { fetchCatalog } from './lib/api';
 import { useRoute } from './lib/route';
@@ -7,7 +7,12 @@ import { Hero } from './components/Hero';
 import { Shop } from './components/Shop';
 import { Gallery, type GalleryItem } from './components/Gallery';
 import { About } from './components/About';
-import { InquiryForm, type Prefill } from './components/InquiryForm';
+import type { Prefill } from './components/InquiryForm';
+
+// Das Formular (HeroUI/React Aria, ~120 kB gzip) liegt unterhalb des ersten Bildschirms:
+// erst nachladen, damit Hero und Sortiment schneller erscheinen.
+const loadForm = () => import('./components/InquiryForm');
+const InquiryForm = lazy(() => loadForm().then((m) => ({ default: m.InquiryForm })));
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { MobileCartBar } from './components/MobileCartBar';
@@ -28,6 +33,12 @@ export default function App() {
         if (!ac.signal.aborted) setError(e instanceof Error ? e.message : 'Fehler beim Laden.');
       });
     return () => ac.abort();
+  }, []);
+
+  // Formular im Leerlauf vorladen, damit es beim Scrollen schon bereitsteht
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1200));
+    idle(() => void loadForm());
   }, []);
 
   // Sprungmarken (#sortiment etc.) und Seitenwechsel
@@ -60,7 +71,9 @@ export default function App() {
           <>
             <Hero />
             <Shop catalog={catalog} error={error} onInquire={inquire} onOpenCart={openCart} />
-            <InquiryForm prefill={prefill} onPrefillUsed={clearPrefill} />
+            <Suspense fallback={<section id="anfrage" aria-busy="true" className="min-h-[70rem] bg-pink-soft" />}>
+              <InquiryForm prefill={prefill} onPrefillUsed={clearPrefill} />
+            </Suspense>
             <Gallery onUseAsTemplate={useTemplate} />
             <About />
           </>
